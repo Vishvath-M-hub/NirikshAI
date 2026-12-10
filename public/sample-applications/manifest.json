@@ -1,0 +1,532 @@
+{
+  "syntheticLabel": "SYNTHETIC — FOR TESTING ONLY",
+  "generatedAt": "2026-12-10T10:42:02.746Z",
+  "totalApplications": 7,
+  "applications": [
+    {
+      "applicationId": 1,
+      "applicationCode": "APP-2026-0001",
+      "folder": "app-01-kaveri-engineering",
+      "syntheticLabel": "SYNTHETIC — FOR TESTING ONLY",
+      "institution": "Kaveri Institute of Engineering & Technology",
+      "institutionCode": "1-458291021",
+      "programme": "Engineering and Technology",
+      "applicationType": "Extension of Approval",
+      "initialStatus": "ready_for_submission",
+      "expectedGateStatus": "ready",
+      "expectedReadyForAicte": true,
+      "expectedFinalSummary": "VERIFIED & READY FOR AICTE — All 6 mandatory document categories (6 total PDFs) passed AI PDF content verification, authority seal checks, and cross-document consistency screening with zero fraud or missing-data flags.",
+      "missingDocuments": [],
+      "fraudAlerts": [],
+      "missingFields": [],
+      "crossDocumentDiscrepancies": [],
+      "documents": [
+        {
+          "fileName": "01_affiliation_letter_intake.pdf",
+          "relativePath": "public/sample-applications/app-01-kaveri-engineering/01_affiliation_letter_intake.pdf",
+          "category": "affiliation_letter",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"01_affiliation_letter_intake.pdf\" (University / Board Affiliation Letter). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "02_land_building_records.pdf",
+          "relativePath": "public/sample-applications/app-01-kaveri-engineering/02_land_building_records.pdf",
+          "category": "land_certificate",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"02_land_building_records.pdf\" (Land & Building Certificate). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "03_faculty_details_roster.pdf",
+          "relativePath": "public/sample-applications/app-01-kaveri-engineering/03_faculty_details_roster.pdf",
+          "category": "faculty_statement",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"03_faculty_details_roster.pdf\" (Faculty Roster & Qualification Statement). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "04_laboratory_infrastructure_report.pdf",
+          "relativePath": "public/sample-applications/app-01-kaveri-engineering/04_laboratory_infrastructure_report.pdf",
+          "category": "laboratory_report",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"04_laboratory_infrastructure_report.pdf\" (Laboratory Infrastructure Report). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "05_fire_safety_noc.pdf",
+          "relativePath": "public/sample-applications/app-01-kaveri-engineering/05_fire_safety_noc.pdf",
+          "category": "fire_safety_noc",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"05_fire_safety_noc.pdf\" (Fire & Building Safety NOC). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "06_endowment_financial_proof.pdf",
+          "relativePath": "public/sample-applications/app-01-kaveri-engineering/06_endowment_financial_proof.pdf",
+          "category": "financial_proof",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"06_endowment_financial_proof.pdf\" (Endowment & Financial Solvency Proof). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        }
+      ]
+    },
+    {
+      "applicationId": 2,
+      "applicationCode": "APP-2026-0002",
+      "folder": "app-02-vindhya-pharmacy",
+      "syntheticLabel": "SYNTHETIC — FOR TESTING ONLY",
+      "institution": "Vindhya College of Pharmacy & Research",
+      "institutionCode": "1-772910442",
+      "programme": "Pharmacy",
+      "applicationType": "Increase in Intake",
+      "initialStatus": "issues_found",
+      "expectedGateStatus": "blocked_fraud_risk",
+      "expectedReadyForAicte": false,
+      "expectedFinalSummary": "BLOCKED FROM AICTE SUBMISSION — Fraud/Tampering Indicators Detected (3 document alert(s), 1 cross-document conflict(s)). The institution must remove/replace tampered or forged PDFs before forwarding to AICTE.",
+      "missingDocuments": [
+        "Endowment & Financial Solvency Proof"
+      ],
+      "fraudAlerts": [
+        {
+          "documentName": "02_land_building_records.pdf",
+          "issue": "PDF metadata or document body exhibits tampering signals (Unverified PDF Patcher v1.2 (Modified))."
+        },
+        {
+          "documentName": "02_land_building_records.pdf",
+          "issue": "Internal land area contradiction: document claims 3.2 Acres vs 2.15 Acres in different sections."
+        },
+        {
+          "documentName": "02_land_building_records.pdf",
+          "issue": "Conflicting Survey Numbers within the land certificate: 412/2 vs 418/1."
+        }
+      ],
+      "missingFields": [
+        "02_land_building_records.pdf: Missing authorized signatory signature or official issuing authority seal/stamp.",
+        "02_land_building_records.pdf: Land parcel shows partial mortgage / encumbrance.",
+        "02_land_building_records.pdf: Registered land area (2.15 Acres) is below the minimum 2.50 Acres AICTE requirement.",
+        "03_faculty_details_roster.pdf: Missing authorized signatory signature or official issuing authority seal/stamp.",
+        "03_faculty_details_roster.pdf: Faculty shortfall: 8 faculty for 180 intake (ratio 1:22.5, violates 1:20 AICTE norm).",
+        "03_faculty_details_roster.pdf: Missing PhD senior cadre faculty or missing AICTE Faculty IDs.",
+        "04_laboratory_infrastructure_report.pdf: Laboratory shortfall: 4 functional labs reported vs 6 required for sanctioned intake.",
+        "04_laboratory_infrastructure_report.pdf: Laboratory report has missing calibration certificate or omitted carpet/studio area measurements.",
+        "05_fire_safety_noc.pdf: Missing authorized signatory signature or official issuing authority seal/stamp.",
+        "05_fire_safety_noc.pdf: Document validity or academic year is expired/outdated (31 Mar 2025 (EXPIRED)).",
+        "05_fire_safety_noc.pdf: Sprinkler pressure pump maintenance flagged as pending re-inspection."
+      ],
+      "crossDocumentDiscrepancies": [
+        {
+          "field": "Land Area Discrepancy Across Documents",
+          "severity": "fraud",
+          "issue": "Declared land area does not match across documents: 01_affiliation_letter_intake.pdf (3.2 Acres) vs 02_land_building_records.pdf (2.15 Acres)."
+        }
+      ],
+      "documents": [
+        {
+          "fileName": "01_affiliation_letter_intake.pdf",
+          "relativePath": "public/sample-applications/app-02-vindhya-pharmacy/01_affiliation_letter_intake.pdf",
+          "category": "affiliation_letter",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"01_affiliation_letter_intake.pdf\" (University / Board Affiliation Letter). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "02_land_building_records.pdf",
+          "relativePath": "public/sample-applications/app-02-vindhya-pharmacy/02_land_building_records.pdf",
+          "category": "land_certificate",
+          "expectedVerdict": "fraud_risk",
+          "expectedVerdictLabel": "Fraud / Tampering Risk",
+          "expectedConditionSummary": "BLOCKED — FRAUD / TAMPERING ALERT in \"02_land_building_records.pdf\": PDF metadata or document body exhibits tampering signals (Unverified PDF Patcher v1.2 (Modified)). Internal land area contradiction: document claims 3.2 Acres vs 2.15 Acres in different sections. Conflicting Survey Numbers within the land certificate: 412/2 vs 418/1. The institution must replace this file with an authentic, untampered official PDF before submission to AICTE."
+        },
+        {
+          "fileName": "03_faculty_details_roster.pdf",
+          "relativePath": "public/sample-applications/app-02-vindhya-pharmacy/03_faculty_details_roster.pdf",
+          "category": "faculty_statement",
+          "expectedVerdict": "needs_attention",
+          "expectedVerdictLabel": "Faults / Missing Data Found",
+          "expectedConditionSummary": "ACTION REQUIRED for \"03_faculty_details_roster.pdf\": Missing authorized signatory signature or official issuing authority seal/stamp. Faculty shortfall: 8 faculty for 180 intake (ratio 1:22.5, violates 1:20 AICTE norm). Missing PhD senior cadre faculty or missing AICTE Faculty IDs. Please resolve these deficiencies and upload an updated PDF before submitting to AICTE."
+        },
+        {
+          "fileName": "04_laboratory_infrastructure_report.pdf",
+          "relativePath": "public/sample-applications/app-02-vindhya-pharmacy/04_laboratory_infrastructure_report.pdf",
+          "category": "laboratory_report",
+          "expectedVerdict": "needs_attention",
+          "expectedVerdictLabel": "Faults / Missing Data Found",
+          "expectedConditionSummary": "ACTION REQUIRED for \"04_laboratory_infrastructure_report.pdf\": Laboratory shortfall: 4 functional labs reported vs 6 required for sanctioned intake. Laboratory report has missing calibration certificate or omitted carpet/studio area measurements. Please resolve these deficiencies and upload an updated PDF before submitting to AICTE."
+        },
+        {
+          "fileName": "05_fire_safety_noc.pdf",
+          "relativePath": "public/sample-applications/app-02-vindhya-pharmacy/05_fire_safety_noc.pdf",
+          "category": "fire_safety_noc",
+          "expectedVerdict": "needs_attention",
+          "expectedVerdictLabel": "Faults / Missing Data Found",
+          "expectedConditionSummary": "ACTION REQUIRED for \"05_fire_safety_noc.pdf\": Missing authorized signatory signature or official issuing authority seal/stamp. Document validity or academic year is expired/outdated (31 Mar 2025 (EXPIRED)). Sprinkler pressure pump maintenance flagged as pending re-inspection. Please resolve these deficiencies and upload an updated PDF before submitting to AICTE."
+        }
+      ]
+    },
+    {
+      "applicationId": 3,
+      "applicationCode": "APP-2026-0003",
+      "folder": "app-03-nalanda-management",
+      "syntheticLabel": "SYNTHETIC — FOR TESTING ONLY",
+      "institution": "Nalanda School of Management & Analytics",
+      "institutionCode": "1-661209331",
+      "programme": "Management",
+      "applicationType": "New Institution",
+      "initialStatus": "submitted",
+      "expectedGateStatus": "ready",
+      "expectedReadyForAicte": true,
+      "expectedFinalSummary": "VERIFIED & READY FOR AICTE — All 6 mandatory document categories (6 total PDFs) passed AI PDF content verification, authority seal checks, and cross-document consistency screening with zero fraud or missing-data flags.",
+      "missingDocuments": [],
+      "fraudAlerts": [],
+      "missingFields": [],
+      "crossDocumentDiscrepancies": [],
+      "documents": [
+        {
+          "fileName": "01_affiliation_letter_intake.pdf",
+          "relativePath": "public/sample-applications/app-03-nalanda-management/01_affiliation_letter_intake.pdf",
+          "category": "affiliation_letter",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"01_affiliation_letter_intake.pdf\" (University / Board Affiliation Letter). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "02_land_building_records.pdf",
+          "relativePath": "public/sample-applications/app-03-nalanda-management/02_land_building_records.pdf",
+          "category": "land_certificate",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"02_land_building_records.pdf\" (Land & Building Certificate). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "03_faculty_details_roster.pdf",
+          "relativePath": "public/sample-applications/app-03-nalanda-management/03_faculty_details_roster.pdf",
+          "category": "faculty_statement",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"03_faculty_details_roster.pdf\" (Faculty Roster & Qualification Statement). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "04_laboratory_infrastructure_report.pdf",
+          "relativePath": "public/sample-applications/app-03-nalanda-management/04_laboratory_infrastructure_report.pdf",
+          "category": "laboratory_report",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"04_laboratory_infrastructure_report.pdf\" (Laboratory Infrastructure Report). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "05_fire_safety_noc.pdf",
+          "relativePath": "public/sample-applications/app-03-nalanda-management/05_fire_safety_noc.pdf",
+          "category": "fire_safety_noc",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"05_fire_safety_noc.pdf\" (Fire & Building Safety NOC). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "06_endowment_financial_proof.pdf",
+          "relativePath": "public/sample-applications/app-03-nalanda-management/06_endowment_financial_proof.pdf",
+          "category": "financial_proof",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"06_endowment_financial_proof.pdf\" (Endowment & Financial Solvency Proof). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        }
+      ]
+    },
+    {
+      "applicationId": 4,
+      "applicationCode": "APP-2026-0004",
+      "folder": "app-04-sahyadri-polytechnic",
+      "syntheticLabel": "SYNTHETIC — FOR TESTING ONLY",
+      "institution": "Sahyadri Polytechnic & Technical Academy",
+      "institutionCode": "1-883412009",
+      "programme": "Engineering and Technology",
+      "applicationType": "Extension of Approval",
+      "initialStatus": "with_processing_official",
+      "expectedGateStatus": "ready",
+      "expectedReadyForAicte": true,
+      "expectedFinalSummary": "VERIFIED & READY FOR AICTE — All 6 mandatory document categories (6 total PDFs) passed AI PDF content verification, authority seal checks, and cross-document consistency screening with zero fraud or missing-data flags.",
+      "missingDocuments": [],
+      "fraudAlerts": [],
+      "missingFields": [],
+      "crossDocumentDiscrepancies": [],
+      "documents": [
+        {
+          "fileName": "01_affiliation_letter_intake.pdf",
+          "relativePath": "public/sample-applications/app-04-sahyadri-polytechnic/01_affiliation_letter_intake.pdf",
+          "category": "affiliation_letter",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"01_affiliation_letter_intake.pdf\" (University / Board Affiliation Letter). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "02_land_building_records.pdf",
+          "relativePath": "public/sample-applications/app-04-sahyadri-polytechnic/02_land_building_records.pdf",
+          "category": "land_certificate",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"02_land_building_records.pdf\" (Land & Building Certificate). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "03_faculty_details_roster.pdf",
+          "relativePath": "public/sample-applications/app-04-sahyadri-polytechnic/03_faculty_details_roster.pdf",
+          "category": "faculty_statement",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"03_faculty_details_roster.pdf\" (Faculty Roster & Qualification Statement). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "04_laboratory_infrastructure_report.pdf",
+          "relativePath": "public/sample-applications/app-04-sahyadri-polytechnic/04_laboratory_infrastructure_report.pdf",
+          "category": "laboratory_report",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"04_laboratory_infrastructure_report.pdf\" (Laboratory Infrastructure Report). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "05_fire_safety_noc.pdf",
+          "relativePath": "public/sample-applications/app-04-sahyadri-polytechnic/05_fire_safety_noc.pdf",
+          "category": "fire_safety_noc",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"05_fire_safety_noc.pdf\" (Fire & Building Safety NOC). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "06_endowment_financial_proof.pdf",
+          "relativePath": "public/sample-applications/app-04-sahyadri-polytechnic/06_endowment_financial_proof.pdf",
+          "category": "financial_proof",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"06_endowment_financial_proof.pdf\" (Endowment & Financial Solvency Proof). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        }
+      ]
+    },
+    {
+      "applicationId": 5,
+      "applicationCode": "APP-2026-0005",
+      "folder": "app-05-deccan-technology",
+      "syntheticLabel": "SYNTHETIC — FOR TESTING ONLY",
+      "institution": "Deccan Valley Institute of Technology",
+      "institutionCode": "1-552019884",
+      "programme": "Engineering and Technology",
+      "applicationType": "Extension of Approval",
+      "initialStatus": "returned_to_aicte",
+      "expectedGateStatus": "ready",
+      "expectedReadyForAicte": true,
+      "expectedFinalSummary": "VERIFIED & READY FOR AICTE — All 6 mandatory document categories (6 total PDFs) passed AI PDF content verification, authority seal checks, and cross-document consistency screening with zero fraud or missing-data flags.",
+      "missingDocuments": [],
+      "fraudAlerts": [],
+      "missingFields": [],
+      "crossDocumentDiscrepancies": [],
+      "documents": [
+        {
+          "fileName": "01_affiliation_letter_intake.pdf",
+          "relativePath": "public/sample-applications/app-05-deccan-technology/01_affiliation_letter_intake.pdf",
+          "category": "affiliation_letter",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"01_affiliation_letter_intake.pdf\" (University / Board Affiliation Letter). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "02_land_building_records.pdf",
+          "relativePath": "public/sample-applications/app-05-deccan-technology/02_land_building_records.pdf",
+          "category": "land_certificate",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"02_land_building_records.pdf\" (Land & Building Certificate). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "03_faculty_details_roster.pdf",
+          "relativePath": "public/sample-applications/app-05-deccan-technology/03_faculty_details_roster.pdf",
+          "category": "faculty_statement",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"03_faculty_details_roster.pdf\" (Faculty Roster & Qualification Statement). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "04_laboratory_infrastructure_report.pdf",
+          "relativePath": "public/sample-applications/app-05-deccan-technology/04_laboratory_infrastructure_report.pdf",
+          "category": "laboratory_report",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"04_laboratory_infrastructure_report.pdf\" (Laboratory Infrastructure Report). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "05_fire_safety_noc.pdf",
+          "relativePath": "public/sample-applications/app-05-deccan-technology/05_fire_safety_noc.pdf",
+          "category": "fire_safety_noc",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"05_fire_safety_noc.pdf\" (Fire & Building Safety NOC). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "06_endowment_financial_proof.pdf",
+          "relativePath": "public/sample-applications/app-05-deccan-technology/06_endowment_financial_proof.pdf",
+          "category": "financial_proof",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"06_endowment_financial_proof.pdf\" (Endowment & Financial Solvency Proof). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        }
+      ]
+    },
+    {
+      "applicationId": 6,
+      "applicationCode": "APP-2026-0006",
+      "folder": "app-06-aravalli-mca",
+      "syntheticLabel": "SYNTHETIC — FOR TESTING ONLY",
+      "institution": "Aravalli Institute of Applied Sciences",
+      "institutionCode": "1-334901275",
+      "programme": "Computer Applications (MCA)",
+      "applicationType": "Extension of Approval",
+      "initialStatus": "approved",
+      "expectedGateStatus": "ready",
+      "expectedReadyForAicte": true,
+      "expectedFinalSummary": "VERIFIED & READY FOR AICTE — All 6 mandatory document categories (6 total PDFs) passed AI PDF content verification, authority seal checks, and cross-document consistency screening with zero fraud or missing-data flags.",
+      "missingDocuments": [],
+      "fraudAlerts": [],
+      "missingFields": [],
+      "crossDocumentDiscrepancies": [],
+      "documents": [
+        {
+          "fileName": "01_affiliation_letter_intake.pdf",
+          "relativePath": "public/sample-applications/app-06-aravalli-mca/01_affiliation_letter_intake.pdf",
+          "category": "affiliation_letter",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"01_affiliation_letter_intake.pdf\" (University / Board Affiliation Letter). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "02_land_building_records.pdf",
+          "relativePath": "public/sample-applications/app-06-aravalli-mca/02_land_building_records.pdf",
+          "category": "land_certificate",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"02_land_building_records.pdf\" (Land & Building Certificate). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "03_faculty_details_roster.pdf",
+          "relativePath": "public/sample-applications/app-06-aravalli-mca/03_faculty_details_roster.pdf",
+          "category": "faculty_statement",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"03_faculty_details_roster.pdf\" (Faculty Roster & Qualification Statement). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "04_laboratory_infrastructure_report.pdf",
+          "relativePath": "public/sample-applications/app-06-aravalli-mca/04_laboratory_infrastructure_report.pdf",
+          "category": "laboratory_report",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"04_laboratory_infrastructure_report.pdf\" (Laboratory Infrastructure Report). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "05_fire_safety_noc.pdf",
+          "relativePath": "public/sample-applications/app-06-aravalli-mca/05_fire_safety_noc.pdf",
+          "category": "fire_safety_noc",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"05_fire_safety_noc.pdf\" (Fire & Building Safety NOC). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "06_endowment_financial_proof.pdf",
+          "relativePath": "public/sample-applications/app-06-aravalli-mca/06_endowment_financial_proof.pdf",
+          "category": "financial_proof",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"06_endowment_financial_proof.pdf\" (Endowment & Financial Solvency Proof). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        }
+      ]
+    },
+    {
+      "applicationId": 7,
+      "applicationCode": "APP-2026-0007",
+      "folder": "app-07-godavari-architecture",
+      "syntheticLabel": "SYNTHETIC — FOR TESTING ONLY",
+      "institution": "Godavari Institute of Architecture & Design",
+      "institutionCode": "1-994102857",
+      "programme": "Architecture and Planning",
+      "applicationType": "Increase in Intake",
+      "initialStatus": "issues_found",
+      "expectedGateStatus": "blocked_fraud_risk",
+      "expectedReadyForAicte": false,
+      "expectedFinalSummary": "BLOCKED FROM AICTE SUBMISSION — Fraud/Tampering Indicators Detected (1 document alert(s), 1 cross-document conflict(s)). The institution must remove/replace tampered or forged PDFs before forwarding to AICTE.",
+      "missingDocuments": [],
+      "fraudAlerts": [
+        {
+          "documentName": "06_endowment_financial_proof.pdf",
+          "issue": "Endowment deposit is held in a Private Individual account instead of the Institution/Trust name."
+        }
+      ],
+      "missingFields": [
+        "04_laboratory_infrastructure_report.pdf: Laboratory report has missing calibration certificate or omitted carpet/studio area measurements.",
+        "06_endowment_financial_proof.pdf: Missing authorized signatory signature or official issuing authority seal/stamp.",
+        "06_endowment_financial_proof.pdf: Endowment Fixed Deposit (Rs. 45,00,000) is below the minimum Rs. 1,00,00,000 norm."
+      ],
+      "crossDocumentDiscrepancies": [
+        {
+          "field": "Sanctioned Intake Mismatch",
+          "severity": "critical",
+          "issue": "Conflicting intake figures across documents: 01_affiliation_letter_intake.pdf (120) vs 03_faculty_details_roster.pdf (80)."
+        }
+      ],
+      "documents": [
+        {
+          "fileName": "01_affiliation_letter_intake.pdf",
+          "relativePath": "public/sample-applications/app-07-godavari-architecture/01_affiliation_letter_intake.pdf",
+          "category": "affiliation_letter",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"01_affiliation_letter_intake.pdf\" (University / Board Affiliation Letter). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "02_land_building_records.pdf",
+          "relativePath": "public/sample-applications/app-07-godavari-architecture/02_land_building_records.pdf",
+          "category": "land_certificate",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"02_land_building_records.pdf\" (Land & Building Certificate). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "03_faculty_details_roster.pdf",
+          "relativePath": "public/sample-applications/app-07-godavari-architecture/03_faculty_details_roster.pdf",
+          "category": "faculty_statement",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"03_faculty_details_roster.pdf\" (Faculty Roster & Qualification Statement). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "04_laboratory_infrastructure_report.pdf",
+          "relativePath": "public/sample-applications/app-07-godavari-architecture/04_laboratory_infrastructure_report.pdf",
+          "category": "laboratory_report",
+          "expectedVerdict": "needs_attention",
+          "expectedVerdictLabel": "Faults / Missing Data Found",
+          "expectedConditionSummary": "ACTION REQUIRED for \"04_laboratory_infrastructure_report.pdf\": Laboratory report has missing calibration certificate or omitted carpet/studio area measurements. Please resolve these deficiencies and upload an updated PDF before submitting to AICTE."
+        },
+        {
+          "fileName": "05_fire_safety_noc.pdf",
+          "relativePath": "public/sample-applications/app-07-godavari-architecture/05_fire_safety_noc.pdf",
+          "category": "fire_safety_noc",
+          "expectedVerdict": "verified",
+          "expectedVerdictLabel": "Verified — Compliant",
+          "expectedConditionSummary": "AI verification passed for \"05_fire_safety_noc.pdf\" (Fire & Building Safety NOC). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags."
+        },
+        {
+          "fileName": "06_endowment_financial_proof.pdf",
+          "relativePath": "public/sample-applications/app-07-godavari-architecture/06_endowment_financial_proof.pdf",
+          "category": "financial_proof",
+          "expectedVerdict": "fraud_risk",
+          "expectedVerdictLabel": "Fraud / Tampering Risk",
+          "expectedConditionSummary": "BLOCKED — FRAUD / TAMPERING ALERT in \"06_endowment_financial_proof.pdf\": Endowment deposit is held in a Private Individual account instead of the Institution/Trust name. The institution must replace this file with an authentic, untampered official PDF before submission to AICTE."
+        }
+      ]
+    }
+  ],
+  "edgeCases": [
+    {
+      "fileName": "00_corrupted_blank_scan.pdf",
+      "relativePath": "public/sample-applications/edge-case-unreadable/00_corrupted_blank_scan.pdf",
+      "expectedVerdict": "unreadable",
+      "expectedVerdictLabel": "No Extractable Text",
+      "notes": "Simulates an un-OCR-ed or blank PDF with zero extractable text tokens."
+    }
+  ]
+}

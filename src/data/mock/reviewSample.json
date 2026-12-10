@@ -1,34 +1,87 @@
 {
-  "applicationId": "Sample application",
-  "documentName": "Sample document.pdf",
-  "reviewedAt": "",
+  "syntheticLabel": "SYNTHETIC — FOR TESTING ONLY",
+  "applicationId": "2",
+  "documentId": "202",
+  "documentName": "02_land_building_records.pdf",
+  "reviewedAt": "2026-10-22T15:40:00",
   "isSample": true,
+  "verdict": "fraud_risk",
+  "verdictLabel": "Fraud / Tampering Risk",
   "summary": {
+    "compliant": 1,
+    "needsAttention": 1,
+    "missingData": 3,
+    "fraudRisk": 3,
     "needsReview": 1,
-    "potentialMatch": 0,
-    "insufficientEvidence": 0
+    "potentialMatch": 1,
+    "insufficientEvidence": 5,
+    "totalFindings": 7
   },
   "extractedFields": [
-    { "name": "Sample field", "value": "Sample value", "page": "Sample page" }
+    { "name": "Certificate Reference No.", "value": "REV/LAND/TEMP/000", "page": "1" },
+    { "name": "Institution Name", "value": "Vindhya College of Pharmacy & Research", "page": "1" },
+    { "name": "Institution Code", "value": "1-772910442", "page": "1" },
+    { "name": "Declared Land Area(s)", "value": "3.20 Acres vs 2.15 Acres", "page": "1" },
+    { "name": "Built-up Area", "value": "3,850 sq.m (Shortfall for 180 Pharmacy intake)", "page": "1" },
+    { "name": "PDF Producer Metadata", "value": "Unverified PDF Patcher v1.2 (Modified)", "page": "Metadata" }
   ],
   "references": [
     {
-      "id": "sample-reference",
-      "title": "Sample handbook section",
-      "page": "Sample page",
-      "excerpt": "Sample excerpt text.",
-      "relevance": "Sample relevance indicator"
+      "id": "APH-3.1.2",
+      "title": "Ch. 3, Sec. 3.1 — Contiguous Land & Non-Agricultural Conversion",
+      "page": "34",
+      "excerpt": "Technical institutions must possess contiguous, unencumbered non-agricultural land (minimum 2.5 Acres urban / 5.0 Acres rural) verified by the Revenue Authority / Sub-Registrar with matching Survey Numbers across all schedules.",
+      "relevance": "0.97"
+    },
+    {
+      "id": "APH-3.2.1",
+      "title": "Ch. 3, Sec. 3.2 — Built-up Area & Instructional Norms",
+      "page": "36",
+      "excerpt": "Adequate instructional, administrative, and amenities built-up area must be certified in sq.m proportional to the sanctioned student intake.",
+      "relevance": "0.88"
     }
   ],
   "findings": [
     {
-      "id": "sample-finding",
+      "id": "finding-land-conflict",
+      "title": "Conflicting Land Area Figures Inside Document (Fraud Risk)",
+      "status": "Insufficient evidence",
+      "severity": "fraud",
+      "explanation": "Executive summary claims 3.20 Acres while Schedule B registered parcel measures 2.15 Acres, contradicting both internal sections and the University Affiliation Letter.",
+      "referenceId": "APH-3.1.2",
+      "page": "1",
+      "evidence": "Measured Registered Area: 2.15 Acres (vs Executive Summary Total Land Area: 3.20 Acres)"
+    },
+    {
+      "id": "finding-survey-conflict",
+      "title": "Conflicting Survey Numbers Across Schedules",
+      "status": "Insufficient evidence",
+      "severity": "fraud",
+      "explanation": "Header states Survey No 412/2 while Schedule B states Survey No 418/1 (Partially Disputed Agricultural Parcel).",
+      "referenceId": "APH-3.1.2",
+      "page": "1",
+      "evidence": "Survey No (Header): 412/2 vs Survey No (Schedule B): 418/1"
+    },
+    {
+      "id": "finding-tamper-metadata",
+      "title": "PDF Producer & Modification Anomaly Detected",
+      "status": "Insufficient evidence",
+      "severity": "fraud",
+      "explanation": "PDF metadata producer 'Unverified PDF Patcher v1.2 (Modified)' and post-export alteration note indicate document tampering.",
+      "referenceId": "APH-3.1.2",
+      "page": "1",
+      "evidence": "Note: Document values altered after initial export."
+    },
+    {
+      "id": "finding-land-insufficient",
+      "title": "Insufficient Land Area & Mortgage Encumbrance",
       "status": "Needs review",
-      "explanation": "Sample explanation text.",
-      "referenceId": "sample-reference",
-      "page": "Sample page",
-      "evidence": "Sample evidence text."
+      "severity": "warning",
+      "explanation": "Schedule B area (2.15 Acres) falls below the 2.50 Acres minimum and notes a partial commercial term loan mortgage.",
+      "referenceId": "APH-3.1.2",
+      "page": "1",
+      "evidence": "Encumbrance Note: Land partially mortgaged under commercial term loan."
     }
   ],
-  "report": "Sample report text."
+  "report": "SYNTHETIC — FOR TESTING ONLY: BLOCKED — FRAUD / TAMPERING ALERT in 02_land_building_records.pdf for Vindhya College of Pharmacy & Research (1-772910442). Land area (3.20 Acres vs 2.15 Acres) and Survey No. (412/2 vs 418/1) conflict across sections, PDF metadata shows post-issuance modification, and parcel is partially mortgaged."
 }

@@ -1,0 +1,64 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Title (Laboratory Infrastructure Report — SYNTHETIC — FOR TESTING ONLY) /Author (Academic Infrastructure Audit Committee \(Synthetic\)) /Subject (SYNTHETIC — FOR TESTING ONLY) /Producer (AICTE Lab Inventory Portal) /Creator (NirikshAI) /CreationDate (D:20261025103000+05'30') >>
+endobj
+5 0 obj
+<< /Length 1282 >>
+stream
+BT
+/F1 10 Tf
+48 780 Td
+15 TL
+(*** SYNTHETIC — FOR TESTING ONLY \(AICTE NIRIKSHAI TEST DATASET\) ***) Tj
+T* (LABORATORY INFRASTRUCTURE & EQUIPMENT AUDIT REPORT) Tj
+T* (------------------------------------------------------------------------) Tj
+T* (Reference No: LAB/INFRA/2026/1-458291021) Tj
+T* (Inspection Date: 02 Sep 2026 | Valid Until: 31 Jul 2027) Tj
+T* () Tj
+T* (Institution Name: Kaveri Institute of Engineering & Technology) Tj
+T* (Institution Code: 1-458291021) Tj
+T* (Sanctioned Intake: 300 Students) Tj
+T* (Total Functional Laboratories: 8 Departmental Laboratories) Tj
+T* (Required Laboratories \(APH Ch. 3, Sec. 3.3\): 8 Laboratories) Tj
+T* (Total Lab Carpet Area: 1,440 sq.m \(180 sq.m avg per lab\)) Tj
+T* (Computing Terminals / Workstations: 320 Systems \(1:1 Student Terminal Ratio\)) Tj
+T* () Tj
+T* (Departmental Lab Inventory & Calibration:) Tj
+T* (- AI & Cloud Computing Lab \(90 workstations, licensed tools\)) Tj
+T* (- VLSI & Embedded Systems Lab \(Oscilloscopes calibrated Aug 2026\)) Tj
+T* (- Thermal & CAD/CAM Workshop \(CNC & fluid machinery verified\)) Tj
+T* () Tj
+T* (Authorized Signatory: Dean Infrastructure & Head of Department) Tj
+T* (Official Stamp: VERIFIED LAB AUDIT SEAL) Tj
+0 -40 Td
+/F1 8.5 Tf
+(SYNTHETIC — FOR TESTING ONLY | Page 1 of 1) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000483 00000 n 
+0000001817 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R /Info 4 0 R >>
+startxref
+1943
+%%EOF

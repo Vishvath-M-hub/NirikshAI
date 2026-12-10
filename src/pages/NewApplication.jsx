@@ -174,7 +174,7 @@ export default function NewApplication() {
           <div className="step-circle">{activeStep > 3 ? <Check size={14} /> : '3'}</div>
           <div className="step-label-group">
             <span className="step-title">Upload Documents</span>
-            <span className="step-desc">5 required PDFs</span>
+            <span className="step-desc">{REQUIRED_DOCUMENT_CATEGORIES.length} required PDFs</span>
           </div>
         </div>
 
@@ -318,7 +318,7 @@ export default function NewApplication() {
         <div className="form-step-card">
           <h2 className="step-section-heading">Upload Required AICTE Documents</h2>
           <p className="step-section-desc" style={{ color: '#64748b', fontSize: '0.875rem', marginBottom: '1rem' }}>
-            All 5 mandatory documents must be uploaded and verified by AI before the request can reach AICTE officials.
+            All {REQUIRED_DOCUMENT_CATEGORIES.length} mandatory documents must be uploaded and verified by AI before the request can reach AICTE officials.
           </p>
 
           {/* Mandatory Checklist Preview */}

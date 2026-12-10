@@ -20,9 +20,16 @@ export const REQUIRED_DOCUMENT_CATEGORIES = [
   {
     key: 'faculty_statement',
     label: 'Faculty Roster & Qualification Statement',
-    shortLabel: 'Faculty Statement',
+    shortLabel: 'Faculty Details',
     handbookRef: 'APH Ch. 4, Sec. 4.2',
     description: 'Complete list of full-time faculty with AICTE IDs, PhD qualifications, and cadre ratio compliance.',
+  },
+  {
+    key: 'laboratory_report',
+    label: 'Laboratory Infrastructure Report',
+    shortLabel: 'Lab Infrastructure',
+    handbookRef: 'APH Ch. 3, Sec. 3.3',
+    description: 'Inventory of departmental laboratories, equipment, computing terminals, carpet area, and safety calibration.',
   },
   {
     key: 'fire_safety_noc',
@@ -82,6 +89,9 @@ export function classifyDocumentCategory(filename = '', text = '') {
   }
   if (combined.includes('faculty') || combined.includes('roster') || combined.includes('cadre') || combined.includes('phd')) {
     return 'faculty_statement';
+  }
+  if (combined.includes('laboratory') || combined.includes('lab infrastructure') || combined.includes('workstation') || combined.includes('equipment')) {
+    return 'laboratory_report';
   }
   if (combined.includes('fire') || combined.includes('safety noc') || combined.includes('fire noc')) {
     return 'fire_safety_noc';

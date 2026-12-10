@@ -1,4 +1,6 @@
+import mockDashboard from '../data/mock/dashboard.json';
 import { getApplications } from './applications.js';
+import { USE_MOCK } from './client.js';
 
 export async function getDashboardData() {
   const applications = await getApplications();
@@ -7,6 +9,17 @@ export async function getDashboardData() {
     totals[status] = (totals[status] ?? 0) + 1;
     return totals;
   }, {});
+
+  const recentActivity = applications.length
+    ? applications.slice(0, 6).map((app) => ({
+        id: String(app.id),
+        institution: app.institution || app.institution_name || `Application ${app.id}`,
+        action: app.events?.[0]?.label || `Status: ${app.status}`,
+        timestamp: app.events?.[0]?.date || app.created_at || app.submitted_at || new Date().toISOString(),
+      }))
+    : USE_MOCK
+      ? mockDashboard.activity
+      : [];
 
   return {
     applications,
@@ -28,11 +41,6 @@ export async function getDashboardData() {
       },
       { label: 'Approved', value: counts['approved'] ?? 0, trend: 'Completed approval' },
     ],
-    recentActivity: applications.slice(0, 6).map((app) => ({
-      id: String(app.id),
-      institution: app.institution || app.institution_name || `Application ${app.id}`,
-      action: app.events?.[0]?.label || `Status: ${app.status}`,
-      timestamp: app.events?.[0]?.date || app.created_at || app.submitted_at || new Date().toISOString(),
-    })),
+    recentActivity,
   };
 }

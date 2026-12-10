@@ -90,7 +90,17 @@ function getHandbookRefsForCategory(category) {
         title: 'Ch. 4, Sec. 4.2 — Faculty-Student Ratio & Cadre Norms',
         page: '52',
         relevance: '0.96',
-        excerpt: 'Institutions must maintain at least a 1:20 Faculty-Student ratio with verified AICTE Faculty IDs, required PhD-qualified Professors/Associate Professors, and Principal attestation.',
+        excerpt: 'Institutions must maintain at least a 1:20 Faculty-Student ratio (1:15 for Pharmacy/PG) with verified AICTE Faculty IDs, required PhD-qualified Professors/Associate Professors, and Principal attestation.',
+      },
+    ],
+    laboratory_report: [
+      {
+        id: 'APH-3.3.1',
+        chunkId: 'APH-3.3.1',
+        title: 'Ch. 3, Sec. 3.3 — Departmental Laboratories & Computing Norms',
+        page: '38',
+        relevance: '0.95',
+        excerpt: 'Each programme must maintain the prescribed number of specialized laboratories, calibrated equipment, minimum carpet area (sq.m), and 1:1 computing workstations aligned with sanctioned intake.',
       },
     ],
     fire_safety_noc: [
@@ -211,14 +221,15 @@ export function analyzeSingleDocument(doc, appContext = {}) {
   const validUntil = matchFirst(text, /(?:Valid Until|Validity)\s*:\s*([^\n|]+)/i);
   const academicYear = matchFirst(text, /Academic Year\s*:\s*([^\n|]+)/i) || matchFirst(text, /\(AY\s*([0-9-]+)\)/i);
   const intakeStr = matchFirst(text, /Sanctioned Intake(?:\s*Supported)?\s*:\s*([^\n]+)/i);
-  const intakeNum = intakeStr ? parseInt(intakeStr.replace(/\D/g, ''), 10) : null;
+  const intakeNum = intakeStr ? parseInt((intakeStr.match(/\d+/) || [''])[0], 10) || null : null;
   const builtUpStr = matchFirst(text, /(?:Approved Built-up Area|Built-up Area Inspected)\s*:\s*([^\n]+)/i);
   const landAreas = matchAllNumbers(text, /([\d.]+)\s*Acres/i);
   const surveyNumbers = [...text.matchAll(/Survey No(?:\s*\([^)]+\))?\s*:\s*([A-Za-z0-9/-]+)/gi)].map((m) => m[1]);
   const facultyCountStr = matchFirst(text, /Total Full-Time Faculty\s*:\s*([^\n]+)/i);
-  const facultyCount = facultyCountStr ? parseInt(facultyCountStr.replace(/\D/g, ''), 10) : null;
+  const facultyCount = facultyCountStr ? parseInt((facultyCountStr.match(/\d+/) || [''])[0], 10) || null : null;
   const phdStr = matchFirst(text, /PhD Qualified[^:]*:\s*([^\n]+)/i);
-  const phdCount = phdStr ? parseInt(phdStr.replace(/\D/g, ''), 10) : null;
+  const phdMatch = phdStr ? phdStr.match(/\d+/) : null;
+  const phdCount = phdMatch ? parseInt(phdMatch[0], 10) : null;
   const endowmentAmount = parseIndianRupees(text);
 
   if (refNo) extractedFields.push({ name: 'Reference / Certificate No.', value: refNo, page: '1' });
@@ -701,6 +712,87 @@ export function analyzeSingleDocument(doc, appContext = {}) {
     }
   }
 
+  if (category === 'laboratory_report') {
+    const labCountStr = matchFirst(text, /Total Functional Laboratories\s*:\s*([^\n]+)/i);
+    const requiredLabsStr = matchFirst(text, /Required Laboratories[^:]*:\s*([^\n]+)/i);
+    const labCount = labCountStr ? parseInt(labCountStr.replace(/\D/g, ''), 10) : null;
+    const requiredLabs = requiredLabsStr ? parseInt(requiredLabsStr.replace(/\D/g, ''), 10) : null;
+    const labAreaStr = matchFirst(text, /(?:Total Lab Carpet Area|Studio Carpet Area)\s*:\s*([^\n]+)/i);
+
+    if (labCountStr) extractedFields.push({ name: 'Functional Laboratories', value: labCountStr, page: '1' });
+    if (labAreaStr) extractedFields.push({ name: 'Lab / Studio Carpet Area', value: labAreaStr, page: '1' });
+
+    if (labCount !== null && requiredLabs !== null && labCount < requiredLabs) {
+      const msg = `Laboratory shortfall: ${labCount} functional labs reported vs ${requiredLabs} required for sanctioned intake.`;
+      missingData.push(msg);
+      findings.push({
+        id: 'finding-lab-shortfall',
+        title: 'Laboratory Count Below AICTE Programme Requirement',
+        status: 'Insufficient evidence',
+        severity: 'critical',
+        category: 'missing_data',
+        description: msg,
+        explanation: 'APH Ch. 3, Sec. 3.3 requires the full complement of specialized laboratories prior to intake expansion or EoA.',
+        uncertainty: 'Missing specialized laboratory facilities.',
+        documentEvidence: {
+          quote: findEvidenceLine(lines, ['functional laboratories', 'required laboratories']),
+          sourcePage: 1,
+        },
+        evidence: findEvidenceLine(lines, ['functional laboratories', 'required laboratories']),
+        page: 1,
+        handbookReferences: [{ chunkId: 'APH-3.3.1', sourcePage: '38' }],
+        referenceId: 'APH-3.3.1',
+      });
+    }
+
+    if (
+      lower.includes('calibration certificate pending') ||
+      lower.includes('not reported') ||
+      lower.includes('[missing studio area]') ||
+      lower.includes('omitted')
+    ) {
+      const msg = 'Laboratory report has missing calibration certificate or omitted carpet/studio area measurements.';
+      missingData.push(msg);
+      findings.push({
+        id: 'finding-lab-missing-details',
+        title: 'Missing Lab Calibration / Carpet Area Details',
+        status: 'Needs review',
+        severity: 'warning',
+        category: 'missing_data',
+        description: msg,
+        explanation: 'Equipment calibration status and carpet area per lab/studio must be explicitly documented.',
+        uncertainty: 'Incomplete laboratory infrastructure disclosure.',
+        documentEvidence: {
+          quote: findEvidenceLine(lines, ['calibration', 'studio', 'carpet area', 'omitted', 'not reported']),
+          sourcePage: 1,
+        },
+        evidence: findEvidenceLine(lines, ['calibration', 'studio', 'carpet area', 'omitted', 'not reported']),
+        page: 1,
+        handbookReferences: [{ chunkId: 'APH-3.3.1', sourcePage: '38' }],
+        referenceId: 'APH-3.3.1',
+      });
+    } else if (labCount !== null && (requiredLabs === null || labCount >= requiredLabs)) {
+      findings.push({
+        id: 'finding-lab-ok',
+        title: 'Laboratory Infrastructure & Equipment Compliance',
+        status: 'Potential match',
+        severity: 'ok',
+        category: 'compliant',
+        description: `Verified ${labCount} functional laboratories (${labAreaStr || 'area documented'}) meeting APH Ch. 3, Sec. 3.3 norms.`,
+        explanation: 'Laboratory count, equipment inventory, and safety calibration records align with intake.',
+        uncertainty: '',
+        documentEvidence: {
+          quote: findEvidenceLine(lines, ['functional laboratories', 'carpet area', 'workstations']),
+          sourcePage: 1,
+        },
+        evidence: findEvidenceLine(lines, ['functional laboratories', 'carpet area', 'workstations']),
+        page: 1,
+        handbookReferences: [{ chunkId: 'APH-3.3.1', sourcePage: '38' }],
+        referenceId: 'APH-3.3.1',
+      });
+    }
+  }
+
   if (category === 'fire_safety_noc' && lower.includes('pending re-inspection')) {
     const msg = 'Sprinkler pressure pump maintenance flagged as pending re-inspection.';
     missingData.push(msg);
@@ -836,7 +928,7 @@ export function analyzeCrossDocumentApplication(application) {
       discrepancies: [],
       mismatches: [],
       final_summary:
-        'Application cannot be sent to AICTE. None of the 5 required statutory PDF documents have been uploaded yet.',
+        `Application cannot be sent to AICTE. None of the ${REQUIRED_DOCUMENT_CATEGORIES.length} required statutory PDF documents have been uploaded yet.`,
       disclaimer: 'AI Pre-Screening & Cross-Document Verification Engine',
     };
   }
@@ -974,7 +1066,7 @@ export function analyzeCrossDocumentApplication(application) {
     gateStatus = 'ready';
     status = 'consistent';
     readyForAicte = true;
-    finalSummary = `VERIFIED & READY FOR AICTE — All 5 mandatory documents (${analyzedDocs.length} total PDFs) passed AI PDF content verification, authority seal checks, and cross-document consistency screening with zero fraud or missing-data flags.`;
+    finalSummary = `VERIFIED & READY FOR AICTE — All ${REQUIRED_DOCUMENT_CATEGORIES.length} mandatory document categories (${analyzedDocs.length} total PDFs) passed AI PDF content verification, authority seal checks, and cross-document consistency screening with zero fraud or missing-data flags.`;
   }
 
   return {
