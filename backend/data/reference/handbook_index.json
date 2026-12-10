@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "source_pdf": "AICTE_Handbook.pdf",
+  "source_text": "handbook_text.jsonl",
+  "toc_source": "printed_index",
+  "embedded_toc_entry_count": 0,
+  "pdf_page_count_reported_by_pymupdf": 0,
+  "extracted_text_page_count": 231,
+  "pdf_repaired_by_pymupdf": true,
+  "entries": [
+    {
+      "title": "Foreword",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "i",
+      "pdf_page_index": 4,
+      "pdf_page_number": 5,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Abbreviations",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "vi",
+      "pdf_page_index": 9,
+      "pdf_page_number": 10,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Definitions",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "viii",
+      "pdf_page_index": 11,
+      "pdf_page_number": 12,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Preamble",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "xii",
+      "pdf_page_index": 15,
+      "pdf_page_number": 16,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Chapter-I  Grant of Approval for New Institution",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "1",
+      "pdf_page_index": 16,
+      "pdf_page_number": 17,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Chapter-II  Grant of Extension of Approval for Existing Institutions",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "11",
+      "pdf_page_index": 26,
+      "pdf_page_number": 27,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Chapter-III  Collaboration & Twinning Programmes",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "33",
+      "pdf_page_index": 48,
+      "pdf_page_number": 49,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Chapter-IV  Grant of Approval for Universities",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "37",
+      "pdf_page_index": 52,
+      "pdf_page_number": 53,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Chapter-V  Approval for Open and Distance Learning (ODL) / Online Learning (OL)",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "45",
+      "pdf_page_index": 60,
+      "pdf_page_number": 61,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Chapter-VI  Standard Norms and Requirements",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "53",
+      "pdf_page_index": 68,
+      "pdf_page_number": 69,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Chapter-VII  Penal Action on Violation of Norms",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "70",
+      "pdf_page_index": 85,
+      "pdf_page_number": 86,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Chapter-VIII  DOS and DON’TS",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "75",
+      "pdf_page_index": 90,
+      "pdf_page_number": 91,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Annexures",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "77",
+      "pdf_page_index": 92,
+      "pdf_page_number": 93,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Affidavits",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "172",
+      "pdf_page_index": 187,
+      "pdf_page_number": 188,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    },
+    {
+      "title": "Formats & Certificates",
+      "level": 1,
+      "parent": null,
+      "printed_page_number": "188",
+      "pdf_page_index": 203,
+      "pdf_page_number": 204,
+      "page_reference_source": "printed_index",
+      "source_pdf_page_index": 8,
+      "source_pdf_page_number": 9
+    }
+  ],
+  "limitations": [
+    "PyMuPDF reports a different PDF page count than handbook_text.jsonl; PDF page indexes are derived from the extracted text page_number values.",
+    "No usable embedded PDF TOC was available; entries come from the explicitly labeled printed INDEX. Its entries are all one level."
+  ]
+}

@@ -21,7 +21,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     env:
-      VITE_USE_MOCK: "true"
+      VITE_USE_MOCK: "false"
+      VITE_API_BASE_URL: https://nirikshai-backend.onrender.com
       VITE_BASE_PATH: "/NirikshAI/"
     steps:
       - name: Check out repository

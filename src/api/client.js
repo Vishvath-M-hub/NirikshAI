@@ -10,5 +10,15 @@ export const ENDPOINTS = {
   crossDocumentVerification: (applicationId) => `/applications/${applicationId}/cross-document-verification`,
 };
 
+export function authHeaders(headers = {}) {
+  let token = '';
+  try {
+    token = JSON.parse(localStorage.getItem('aicte_auth') || 'null')?.token || '';
+  } catch {
+    token = '';
+  }
+  return token ? { ...headers, 'X-Auth-Token': token } : headers;
+}
+
 export const delay = (duration = 800) =>
   new Promise((resolve) => window.setTimeout(resolve, duration));

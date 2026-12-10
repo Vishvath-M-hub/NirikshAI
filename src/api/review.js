@@ -1,5 +1,5 @@
 import reviewSample from '../data/mock/reviewSample.json';
-import { API_BASE_URL, delay, ENDPOINTS, REQUEST_TIMEOUT_MS, USE_MOCK } from './client.js';
+import { API_BASE_URL, authHeaders, delay, ENDPOINTS, REQUEST_TIMEOUT_MS, USE_MOCK } from './client.js';
 import { findMockApplication, updateMockApplication } from './mockStore.js';
 import { analyzeSingleDocument } from '../utils/aiDocumentAnalyzer.js';
 import { logReviewRun } from './reviewHistory.js';
@@ -265,6 +265,7 @@ export async function runReview(applicationId, documentId, options = {}) {
     const url = `${API_BASE_URL}${ENDPOINTS.ragReview(applicationId, documentId)}`;
     const response = await fetch(url, {
       method: 'POST',
+      headers: authHeaders(),
       signal: controller.signal,
     });
     const responseText = await response.text();

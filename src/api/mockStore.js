@@ -4,8 +4,8 @@ import {
   analyzeSingleDocument,
 } from '../utils/aiDocumentAnalyzer.js';
 
-const STORAGE_KEY = 'nirikshai_applications_v2';
-const HISTORY_KEY = 'nirikshai_review_history_v2';
+const STORAGE_KEY = 'nirikshai_applications_v3';
+const HISTORY_KEY = 'nirikshai_review_history_v3';
 
 function clone(obj) {
   return JSON.parse(JSON.stringify(obj));

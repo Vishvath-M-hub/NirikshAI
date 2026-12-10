@@ -1,13 +1,43 @@
 services:
   - type: web
+    runtime: python
+    name: nirikshai-backend
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python scripts/download_embedding_model.py
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.2
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nirikshai-demo-db
+          property: connectionString
+      - key: ENABLE_DEMO_USERS
+        value: "true"
+      - key: FRONTEND_ORIGINS
+        value: https://nirikshai-preview.onrender.com,https://vishvath-m-hub.github.io
+      - key: OPENROUTER_API_KEY
+        sync: false
+  - type: web
     runtime: static
     name: nirikshai-preview
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     envVars:
       - key: VITE_USE_MOCK
-        value: "true"
+        value: "false"
+      - key: VITE_API_BASE_URL
+        value: https://nirikshai-backend.onrender.com
     routes:
       - type: rewrite
         source: /*
         destination: /index.html
+databases:
+  - name: nirikshai-demo-db
+    databaseName: nirikshai_demo
+    user: nirikshai_demo
+    plan: free

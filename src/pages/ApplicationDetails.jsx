@@ -25,7 +25,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import ErrorState from '../components/ui/ErrorState.jsx';
 import Loader from '../components/ui/Loader.jsx';
 import SampleDocumentKit from '../components/SampleDocumentKit.jsx';
-import { getCategoryMeta } from '../utils/aicteChecklist.js';
+import { getCategoryMeta, REQUIRED_DOCUMENT_CATEGORIES } from '../utils/aicteChecklist.js';
 import { getStatusMeta, getVerdictBadgeStyle } from '../utils/statusHelpers.js';
 
 function formatDate(value) {
@@ -181,7 +181,7 @@ export default function ApplicationDetails() {
               title={
                 readyForAicte
                   ? 'All documents verified — send to AICTE Officials'
-                  : 'Blocked until all 5 required documents pass AI verification'
+                  : `Blocked until all ${REQUIRED_DOCUMENT_CATEGORIES.length} required documents pass AI verification`
               }
               style={{
                 opacity: !readyForAicte ? 0.55 : 1,
@@ -218,8 +218,8 @@ export default function ApplicationDetails() {
           <div style={{ flex: 1 }}>
             <strong style={{ display: 'block', fontSize: '0.88rem', marginBottom: '2px' }}>
               {readyForAicte
-                ? 'Pre-AICTE AI Screening Passed — Ready to Send to AICTE'
-                : 'Blocked from AICTE Submission — Resolve Faults or Missing Documents Below'}
+                ? 'Required Document Categories Complete — Ready for Human Review'
+                : 'Submission Blocked — Add the Missing Required Documents'}
             </strong>
             <p style={{ margin: 0, fontSize: '0.82rem', lineHeight: 1.45 }}>{crossReport.final_summary}</p>
           </div>
@@ -292,7 +292,7 @@ export default function ApplicationDetails() {
             )}
           </div>
 
-          {/* Required 5-Document Checklist */}
+          {/* Required Document Checklist */}
           {crossReport?.required_checklist && (
             <div style={{ padding: '1rem 1.5rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
               <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.5rem' }}>
@@ -302,19 +302,20 @@ export default function ApplicationDetails() {
                 {crossReport.required_checklist.map((item) => {
                   const ok = item.status === 'present_verified';
                   const missing = item.status === 'missing';
+                  const uploaded = item.status === 'uploaded';
                   return (
                     <div
                       key={item.key}
                       style={{
                         padding: '0.55rem 0.7rem',
                         borderRadius: '6px',
-                        border: `1px solid ${ok ? '#86efac' : missing ? '#cbd5e1' : '#fca5a5'}`,
-                        background: ok ? '#f0fdf4' : missing ? '#ffffff' : '#fef2f2',
+                        border: `1px solid ${ok ? '#86efac' : missing ? '#cbd5e1' : uploaded ? '#fcd34d' : '#fca5a5'}`,
+                        background: ok ? '#f0fdf4' : missing ? '#ffffff' : uploaded ? '#fffbeb' : '#fef2f2',
                         fontSize: '0.76rem',
                       }}
                     >
-                      <div style={{ fontWeight: 700, color: ok ? '#15803d' : missing ? '#475569' : '#b91c1c' }}>
-                        {ok ? '✓ ' : missing ? '○ ' : '⚠ '}
+                      <div style={{ fontWeight: 700, color: ok ? '#15803d' : missing ? '#475569' : uploaded ? '#92400e' : '#b91c1c' }}>
+                        {ok ? '✓ ' : missing ? '○ ' : uploaded ? '• ' : '⚠ '}
                         {item.shortLabel}
                       </div>
                       <div style={{ color: '#64748b', marginTop: '2px' }}>{item.verdictLabel}</div>
@@ -440,7 +441,7 @@ export default function ApplicationDetails() {
             <div>
               <h2 className="table-card-title">AI Pre-Screening &amp; Cross-Document Consistency Report</h2>
               <p className="table-card-subtitle">
-                Verifies completeness of all 5 required PDFs, fraud/tampering indicators, and numeric consistency
+                Verifies completeness of all {REQUIRED_DOCUMENT_CATEGORIES.length} required PDFs, fraud/tampering indicators, and numeric consistency
               </p>
             </div>
             <button

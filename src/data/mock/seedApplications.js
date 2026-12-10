@@ -1,4 +1,4 @@
-import mockApplications from './applications.json';
+import mockApplications from './applications.json' with { type: 'json' };
 import {
   analyzeCrossDocumentApplication,
   analyzeSingleDocument,

@@ -13,7 +13,12 @@ import {
   Trash2,
   UploadCloud,
 } from 'lucide-react';
-import { createApplication, getApplicationById, uploadDocument } from '../api/applications.js';
+import {
+  createApplication,
+  getApplicationById,
+  runCrossDocumentVerification,
+  uploadDocument,
+} from '../api/applications.js';
 import { submitApplication } from '../api/auth.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import SampleDocumentKit from '../components/SampleDocumentKit.jsx';
@@ -111,6 +116,7 @@ export default function NewApplication() {
         await uploadDocument(newApp.id, file);
       }
 
+      await runCrossDocumentVerification(newApp.id);
       const fullApp = await getApplicationById(newApp.id);
       setCreatedApp(fullApp);
       setActiveStep(4);
@@ -483,11 +489,11 @@ export default function NewApplication() {
                     color: readyForAicte ? '#15803d' : '#b91c1c',
                   }}
                 >
-                  {readyForAicte ? 'AI Verified — Ready for AICTE' : 'Blocked — Faults / Missing Data Found'}
+                  {readyForAicte ? 'Complete — Ready for Human Review' : 'Blocked — Required Documents Missing'}
                 </span>
               </div>
 
-              {/* Overall AI Final Summary Box */}
+              {/* Required document completeness summary */}
               <div
                 style={{
                   padding: '1rem 1.25rem',
@@ -504,7 +510,7 @@ export default function NewApplication() {
                 {readyForAicte ? <CheckCircle2 size={20} style={{ flexShrink: 0, marginTop: 2 }} /> : <ShieldAlert size={20} style={{ flexShrink: 0, marginTop: 2 }} />}
                 <div>
                   <strong style={{ display: 'block', marginBottom: '4px' }}>
-                    {readyForAicte ? 'AI Pre-Screening Passed' : 'Cannot Forward to AICTE Officials Yet'}
+                    {readyForAicte ? 'Required Document Categories Complete' : 'Cannot Submit Until Required Documents Are Added'}
                   </strong>
                   <p style={{ margin: 0, fontSize: '0.875rem', lineHeight: 1.5 }}>
                     {crossReport?.final_summary}

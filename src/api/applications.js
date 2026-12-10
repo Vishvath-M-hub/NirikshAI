@@ -1,4 +1,4 @@
-import { API_BASE_URL, delay, ENDPOINTS, USE_MOCK } from './client.js';
+import { API_BASE_URL, authHeaders, delay, ENDPOINTS, USE_MOCK } from './client.js';
 import {
   findMockApplication,
   loadMockApplications,
@@ -59,7 +59,9 @@ export async function getApplications() {
     return loadMockApplications().map(normalizeApplication);
   }
 
-  const response = await fetch(`${API_BASE_URL}${ENDPOINTS.applications}`);
+  const response = await fetch(`${API_BASE_URL}${ENDPOINTS.applications}`, {
+    headers: authHeaders(),
+  });
   if (!response.ok) throw new Error('Applications could not be loaded. Please check the backend connection.');
   const data = await response.json();
   return (Array.isArray(data) ? data : []).map(normalizeApplication);
@@ -73,7 +75,9 @@ export async function getApplicationById(id) {
     return normalizeApplication(application);
   }
 
-  const response = await fetch(`${API_BASE_URL}${ENDPOINTS.application(encodeURIComponent(id))}`);
+  const response = await fetch(`${API_BASE_URL}${ENDPOINTS.application(encodeURIComponent(id))}`, {
+    headers: authHeaders(),
+  });
   if (response.status === 404) throw new Error('Application not found');
   if (!response.ok) throw new Error('Application details could not be loaded. Please try again.');
   const data = await response.json();
@@ -120,7 +124,7 @@ export async function createApplication(formData) {
 
   const response = await fetch(`${API_BASE_URL}${ENDPOINTS.applications}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(payload),
   });
   if (!response.ok) {
@@ -182,8 +186,10 @@ export async function uploadDocument(applicationId, file) {
 
   const payload = new FormData();
   payload.append('file', file);
+  payload.append('category', classifyDocumentCategory(file.name, ''));
   const response = await fetch(`${API_BASE_URL}${ENDPOINTS.documents(applicationId)}`, {
     method: 'POST',
+    headers: authHeaders(),
     body: payload,
   });
   if (!response.ok) {
@@ -218,6 +224,7 @@ export async function removeDocument(applicationId, documentId) {
 
   const response = await fetch(`${API_BASE_URL}${ENDPOINTS.documents(applicationId)}/${documentId}`, {
     method: 'DELETE',
+    headers: authHeaders(),
   });
   if (!response.ok) throw new Error('Could not remove document.');
   return getApplicationById(applicationId);
@@ -245,6 +252,7 @@ export async function runCrossDocumentVerification(applicationId) {
 
   const response = await fetch(`${API_BASE_URL}${ENDPOINTS.crossDocumentVerification(applicationId)}`, {
     method: 'POST',
+    headers: authHeaders(),
   });
   if (!response.ok) {
     let errorDetail = '';

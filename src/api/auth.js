@@ -1,10 +1,10 @@
-import { API_BASE_URL, delay, USE_MOCK } from './client.js';
+import { API_BASE_URL, authHeaders, delay, USE_MOCK } from './client.js';
 import { recomputeApplicationVerification, updateMockApplication } from './mockStore.js';
 
 async function authRequest(path, { method = 'GET', body, headers = {} } = {}) {
   const opts = {
     method,
-    headers: { 'Content-Type': 'application/json', ...headers },
+    headers: authHeaders({ 'Content-Type': 'application/json', ...headers }),
   };
   if (body !== undefined) opts.body = JSON.stringify(body);
   const res = await fetch(`${API_BASE_URL}${path}`, opts);

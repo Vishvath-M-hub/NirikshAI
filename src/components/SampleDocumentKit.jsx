@@ -98,7 +98,7 @@ export default function SampleDocumentKit({
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <FileCheck2 size={16} style={{ color: '#059669' }} />
                 <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#065f46' }}>
-                  Valid / Clean Required Document Set (5 PDFs)
+                  Valid / Clean Required Document Set ({cleanSamples.length} PDFs)
                 </span>
               </div>
               {onAttachFiles && (
@@ -121,7 +121,7 @@ export default function SampleDocumentKit({
                   }}
                 >
                   <Plus size={14} />
-                  <span>Attach All 5 Clean PDFs</span>
+                  <span>Attach All {cleanSamples.length} Clean PDFs</span>
                 </button>
               )}
             </div>
