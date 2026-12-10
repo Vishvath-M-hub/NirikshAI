@@ -1,12 +1,20 @@
-import mockApplications from '../data/mock/applications.json';
 import { API_BASE_URL, delay, ENDPOINTS, USE_MOCK } from './client.js';
-
-let sessionApplications = [...mockApplications];
+import {
+  findMockApplication,
+  loadMockApplications,
+  recomputeApplicationVerification,
+  resetMockWorkspace,
+  saveMockApplications,
+  updateMockApplication,
+} from './mockStore.js';
+import { extractPdfContent } from '../utils/pdfTextExtractor.js';
+import { classifyDocumentCategory } from '../utils/aicteChecklist.js';
 
 function normalizeDocument(doc) {
   const sizeKb = doc.sizeKb ?? (doc.file_size ? Math.max(1, Math.round(doc.file_size / 1024)) : 0);
   const uploadedOn = doc.uploadedOn ?? (doc.uploaded_at ? doc.uploaded_at.slice(0, 10) : new Date().toISOString().slice(0, 10));
   return {
+    ...doc,
     id: doc.id,
     documentId: doc.id,
     document_id: doc.id,
@@ -14,7 +22,7 @@ function normalizeDocument(doc) {
     original_filename: doc.original_filename ?? doc.name,
     sizeKb,
     uploadedOn,
-    status: doc.upload_status ?? doc.status ?? 'Stored',
+    status: doc.upload_status ?? doc.status ?? 'Processed',
   };
 }
 
@@ -47,8 +55,8 @@ function normalizeApplication(app) {
 
 export async function getApplications() {
   if (USE_MOCK) {
-    await delay(700);
-    return sessionApplications.map((application) => ({ ...application }));
+    await delay(250);
+    return loadMockApplications().map(normalizeApplication);
   }
 
   const response = await fetch(`${API_BASE_URL}${ENDPOINTS.applications}`);
@@ -59,14 +67,10 @@ export async function getApplications() {
 
 export async function getApplicationById(id) {
   if (USE_MOCK) {
-    await delay(500);
-    const application = sessionApplications.find((item) => String(item.id) === String(id));
+    await delay(200);
+    const application = findMockApplication(id);
     if (!application) throw new Error('Application not found');
-    return {
-      ...application,
-      documents: (application.documents ?? []).map((document) => ({ ...document })),
-      events: (application.events ?? []).map((event) => ({ ...event })),
-    };
+    return normalizeApplication(application);
   }
 
   const response = await fetch(`${API_BASE_URL}${ENDPOINTS.application(encodeURIComponent(id))}`);
@@ -78,27 +82,33 @@ export async function getApplicationById(id) {
 
 export async function createApplication(formData) {
   if (USE_MOCK) {
-    await delay(500);
+    await delay(300);
+    const apps = loadMockApplications();
     const createdAt = new Date().toISOString();
-    const documents = (formData.documents ?? []).map((document) => ({ ...document }));
-    const events = [
-      { date: createdAt, label: 'Application created' },
-      ...(documents.length ? [{ date: createdAt, label: 'Documents uploaded' }] : []),
-      { date: createdAt, label: `Status changed to ${formData.status || 'Draft'}` },
-    ];
-    const newId = sessionApplications.length ? Math.max(...sessionApplications.map((a) => Number(String(a.id).replace(/\D/g, '')) || 0)) + 1 : 1;
+    const newId = apps.length
+      ? Math.max(...apps.map((a) => Number(String(a.id).replace(/\D/g, '')) || 0)) + 1
+      : 1;
+    const institutionName = formData.institutionName || formData.institution || 'Demo Institution';
     const application = {
       ...formData,
       id: newId,
-      institution: formData.institutionName || formData.institution || 'Demo Institution',
-      institutionCode: formData.institutionCode || 'AICTE-DEMO-01',
-      submittedAt: formData.status === 'Draft' ? null : createdAt.slice(0, 10),
-      documents,
-      documentCount: documents.length,
-      events,
+      institution: institutionName,
+      institutionName,
+      institution_name: institutionName,
+      institutionCode: formData.institutionCode || '1-234567189',
+      institution_code: formData.institutionCode || '1-234567189',
+      applicationType: formData.applicationType || 'Extension of Approval',
+      application_type: formData.applicationType || 'Extension of Approval',
+      status: 'draft',
+      created_at: createdAt,
+      submittedAt: null,
+      documents: [],
+      documentCount: 0,
+      events: [{ date: createdAt, label: 'Application created by Institution' }],
     };
-    sessionApplications = [application, ...sessionApplications];
-    return { ...application };
+    const nextApps = [application, ...apps];
+    saveMockApplications(nextApps);
+    return normalizeApplication(application);
   }
 
   const payload = {
@@ -127,17 +137,47 @@ export async function createApplication(formData) {
 
 export async function uploadDocument(applicationId, file) {
   if (USE_MOCK) {
-    await delay(850);
-    const mockDocId = Math.floor(100 + Math.random() * 900);
-    return {
-      id: mockDocId,
-      document_id: mockDocId,
-      application_id: applicationId,
-      fileName: file.name,
-      original_filename: file.name,
-      size: file.size,
-      status: 'Stored',
-    };
+    await delay(400);
+    const parsed = await extractPdfContent(file);
+    const category = classifyDocumentCategory(file.name, parsed.text);
+    const docId = Math.floor(1000 + Math.random() * 9000);
+    const now = new Date().toISOString();
+
+    let createdDoc = null;
+    updateMockApplication(applicationId, (app) => {
+      const doc = {
+        id: docId,
+        documentId: docId,
+        document_id: docId,
+        application_id: applicationId,
+        name: file.name,
+        original_filename: file.name,
+        category,
+        sizeKb: Math.max(1, Math.round((file.size || 1024) / 1024)),
+        uploadedOn: now.slice(0, 10),
+        uploaded_at: now,
+        status: 'Processed',
+        extractedText: parsed.text,
+        extractedLines: parsed.lines,
+        pdfMetadata: parsed.metadata,
+        pageCount: parsed.pageCount,
+        isCorrupted: parsed.isCorrupted || !parsed.hasExtractableText,
+      };
+      app.documents = [...(app.documents || []), doc];
+      const recomputed = recomputeApplicationVerification(app);
+      const savedDoc = recomputed.documents.find((d) => d.id === docId) || doc;
+      createdDoc = savedDoc;
+      recomputed.events = [
+        {
+          date: now,
+          label: `Uploaded "${file.name}" — AI Verdict: ${savedDoc.aiVerdictLabel || 'Analyzed'}`,
+        },
+        ...(recomputed.events || []),
+      ];
+      return recomputed;
+    });
+
+    return createdDoc;
   }
 
   const payload = new FormData();
@@ -157,19 +197,50 @@ export async function uploadDocument(applicationId, file) {
   return response.json();
 }
 
+export async function removeDocument(applicationId, documentId) {
+  if (USE_MOCK) {
+    await delay(200);
+    const now = new Date().toISOString();
+    return updateMockApplication(applicationId, (app) => {
+      const removed = (app.documents || []).find((d) => String(d.id) === String(documentId));
+      app.documents = (app.documents || []).filter((d) => String(d.id) !== String(documentId));
+      const recomputed = recomputeApplicationVerification(app);
+      recomputed.events = [
+        {
+          date: now,
+          label: `Removed document "${removed?.name || documentId}" and re-ran AI screening`,
+        },
+        ...(recomputed.events || []),
+      ];
+      return recomputed;
+    });
+  }
+
+  const response = await fetch(`${API_BASE_URL}${ENDPOINTS.documents(applicationId)}/${documentId}`, {
+    method: 'DELETE',
+  });
+  if (!response.ok) throw new Error('Could not remove document.');
+  return getApplicationById(applicationId);
+}
+
 export async function runCrossDocumentVerification(applicationId) {
   if (USE_MOCK) {
-    await delay(650);
-    return {
-      application_id: applicationId,
-      status: 'consistent',
-      documents: [],
-      mismatches: [],
-      missing_fields: [],
-      missing_documents: [],
-      uncertainty: [],
-      disclaimer: 'Deterministic comparison of extracted text only (Demo mock mode).',
-    };
+    await delay(450);
+    const now = new Date().toISOString();
+    const updated = updateMockApplication(applicationId, (app) => {
+      const recomputed = recomputeApplicationVerification(app);
+      recomputed.events = [
+        {
+          date: now,
+          label: recomputed.crossDocReport?.ready_for_aicte
+            ? 'AI Pre-Screening Passed: All required documents verified & consistent'
+            : `AI Pre-Screening Flagged Issues: ${recomputed.crossDocReport?.status?.replace(/_/g, ' ')}`,
+        },
+        ...(recomputed.events || []),
+      ];
+      return recomputed;
+    });
+    return updated.crossDocReport;
   }
 
   const response = await fetch(`${API_BASE_URL}${ENDPOINTS.crossDocumentVerification(applicationId)}`, {
@@ -184,4 +255,10 @@ export async function runCrossDocumentVerification(applicationId) {
     throw new Error(errorDetail || 'Cross-document verification failed. Please try again.');
   }
   return response.json();
+}
+
+export async function resetDemoData() {
+  if (!USE_MOCK) return getApplications();
+  await delay(150);
+  return resetMockWorkspace().map(normalizeApplication);
 }

@@ -20,7 +20,7 @@ export default function Login() {
   const location = useLocation();
   const from = location.state?.from?.pathname || '/';
 
-  const [selectedRole, setSelectedRole] = useState('institution'); // 'institution' | 'aicte_official'
+  const [selectedRole, setSelectedRole] = useState('institution'); // 'institution' | 'aicte_official' | 'processing_official'
   const [username, setUsername] = useState('institution1');
   const [password, setPassword] = useState('inst@2026');
   const [showPassword, setShowPassword] = useState(false);
@@ -32,12 +32,16 @@ export default function Login() {
 
   function handleRoleToggle(role) {
     setSelectedRole(role);
+    setError('');
     if (role === 'institution') {
       setUsername('institution1');
       setPassword('inst@2026');
-    } else {
+    } else if (role === 'aicte_official') {
       setUsername('official1');
       setPassword('aicte@2026');
+    } else {
+      setUsername('processor1');
+      setPassword('proc@2026');
     }
   }
 
@@ -50,6 +54,8 @@ export default function Login() {
       login(userData);
       if (userData.role === 'aicte_official') {
         navigate('/aicte-dashboard', { replace: true });
+      } else if (userData.role === 'processing_official') {
+        navigate('/processor-dashboard', { replace: true });
       } else {
         navigate(from === '/login' ? '/' : from, { replace: true });
       }
@@ -77,7 +83,6 @@ export default function Login() {
     <div className="login-split-page">
       {/* Left Promotional Banner */}
       <div className="login-left-banner">
-        {/* Brand Header */}
         <div className="login-brand-group">
           <div className="login-brand-icon-wrapper">
             <span className="login-logo-n">N</span>
@@ -90,26 +95,24 @@ export default function Login() {
           </div>
         </div>
 
-        {/* Hero Copy */}
         <div className="login-hero-block">
           <h2 className="login-hero-title">
             AI-Powered Compliance Portal<br />for AICTE Approvals
           </h2>
           <p className="login-hero-subtitle">
-            Transparent. Accurate. Compliant.<br />
-            For a Stronger Higher Education Ecosystem.
+            Pre-submission PDF fraud &amp; completeness verification, AICTE review,
+            and multi-stage Processing Official routing.
           </p>
         </div>
 
-        {/* Feature Cards Grid */}
         <div className="login-features-list">
           <div className="login-feature-item">
             <div className="feature-icon-box">
               <BrainCircuit size={20} className="text-blue" />
             </div>
             <div className="feature-item-text">
-              <h4>AI-Powered Document Validation</h4>
-              <p>Against AICTE norms</p>
+              <h4>Pre-AICTE AI PDF Verification</h4>
+              <p>Detects missing documents, faults &amp; fraud before submission</p>
             </div>
           </div>
 
@@ -119,7 +122,7 @@ export default function Login() {
             </div>
             <div className="feature-item-text">
               <h4>Regulatory Knowledge Assistant</h4>
-              <p>with Handbook References</p>
+              <p>Grounded in AICTE Approval Process Handbook citations</p>
             </div>
           </div>
 
@@ -128,8 +131,8 @@ export default function Login() {
               <FileCheck size={20} className="text-blue" />
             </div>
             <div className="feature-item-text">
-              <h4>Secure &amp; Transparent Workflow</h4>
-              <p>for Institutions and AICTE Officials</p>
+              <h4>3-Tier Official Routing</h4>
+              <p>Institution → AICTE Official → Processing Official → Final Decision</p>
             </div>
           </div>
 
@@ -139,12 +142,11 @@ export default function Login() {
             </div>
             <div className="feature-item-text">
               <h4>Faster, Data-Driven Decisions</h4>
-              <p>with Complete Traceability</p>
+              <p>With Complete Audit Traceability</p>
             </div>
           </div>
         </div>
 
-        {/* Bottom Tagline */}
         <div className="login-left-footer">
           <p className="login-empower-text">
             Empowering Quality Education<br />
@@ -153,31 +155,27 @@ export default function Login() {
         </div>
       </div>
 
-      {/* Right Login Card with Background Graphic Backdrop */}
+      {/* Right Login Card */}
       <div className="login-right-section">
-        {/* Responsive Background Image Layer */}
         <div
           className="login-bg-image-layer"
           style={{ backgroundImage: `url('/landing-bg.png')` }}
           aria-hidden="true"
         />
-        {/* Soft gradient backdrop to ensure high contrast & 100% form readability */}
         <div className="login-bg-tint-overlay" aria-hidden="true" />
 
-        {/* Top AICTE Authority Tag */}
         <div className="aicte-authority-tag">
           <strong>All India Council for Technical Education</strong>
           <span>Towards a Quality Technical Education Ecosystem</span>
         </div>
 
-        {/* Floating Auth Card */}
         <div className="login-card-container">
           <div className="login-card-header">
             <h3>Welcome to Niriksh<span className="accent-orange">AI</span></h3>
             <p>Sign in to continue to the AICTE Compliance Portal</p>
           </div>
 
-          {/* Role Toggle Selector */}
+          {/* 3-Role Toggle Selector */}
           <div className="login-role-tabs">
             <button
               type="button"
@@ -192,6 +190,13 @@ export default function Login() {
               onClick={() => handleRoleToggle('aicte_official')}
             >
               AICTE Official
+            </button>
+            <button
+              type="button"
+              className={`role-tab-btn ${selectedRole === 'processing_official' ? 'active' : ''}`}
+              onClick={() => handleRoleToggle('processing_official')}
+            >
+              Processing Official
             </button>
           </div>
 
@@ -262,7 +267,7 @@ export default function Login() {
           </form>
 
           <div className="login-divider-row">
-            <span>OR</span>
+            <span>DEMO CREDENTIALS</span>
           </div>
 
           <button
@@ -272,7 +277,7 @@ export default function Login() {
             className="login-secondary-demo-btn"
           >
             <Sparkles size={16} />
-            <span>{seeding ? 'Setting up…' : 'Create Demo Users'}</span>
+            <span>{seeding ? 'Setting up…' : 'Verify Demo Users Ready'}</span>
           </button>
           {seedMsg && <p className="seed-feedback-msg">{seedMsg}</p>}
         </div>

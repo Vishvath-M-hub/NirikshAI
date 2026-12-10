@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Bell, CheckCircle2, Clock3, FileText, Info, X } from 'lucide-react';
+import { AlertTriangle, Bell, CheckCircle2, Clock3, FileText, Info, Send, X } from 'lucide-react';
 import { getApplications } from '../../api/applications.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
@@ -10,62 +10,81 @@ export default function NotificationsModal({ isOpen, onClose }) {
   useEffect(() => {
     if (!isOpen) return;
 
-    // Generate real relevant application event notifications based on current applications
     getApplications()
       .then((apps) => {
         const events = [];
+        const isOfficial = user?.role === 'aicte_official';
+        const isProcessor = user?.role === 'processing_official';
+
         apps.forEach((app) => {
           const appId = `APP-2026-000${app.id}`;
           const inst = app.institution_name || app.institution || 'Institution';
-          const isOfficial = user?.role === 'aicte_official';
+          const status = (app.status || '').toLowerCase();
 
-          if (app.status === 'submitted') {
+          if (status === 'issues_found') {
+            events.push({
+              id: `${app.id}-issues`,
+              title: 'AI Pre-Screening Found Faults',
+              message: `${appId} (${inst}): AI detected missing documents or fraud/data issues. Must resolve before AICTE submission.`,
+              time: 'Action needed',
+              icon: AlertTriangle,
+              color: '#dc2626',
+            });
+          } else if (status === 'ready_for_submission') {
+            events.push({
+              id: `${app.id}-ready`,
+              title: 'AI Verification Passed',
+              message: `${appId} (${inst}) passed all AI checks and is ready to submit to AICTE Officials.`,
+              time: 'Ready',
+              icon: CheckCircle2,
+              color: '#059669',
+            });
+          } else if (status === 'submitted') {
             events.push({
               id: `${app.id}-sub`,
-              type: 'submission',
-              title: isOfficial ? 'New Application Received' : 'Application Submitted',
+              title: isOfficial ? 'New AI-Verified Application Received' : 'Application Submitted to AICTE',
               message: isOfficial
-                ? `${inst} submitted ${appId} for approval screening.`
-                : `Your application ${appId} was successfully submitted for AICTE review.`,
+                ? `${inst} submitted ${appId}. Review its AI report and forward to a Processing Official.`
+                : `${appId} has been submitted to AICTE Officials with its AI report.`,
               time: 'Recent',
               icon: FileText,
               color: '#2563eb',
             });
-          } else if (app.status === 'approved') {
+          } else if (status === 'with_processing_official') {
+            events.push({
+              id: `${app.id}-proc`,
+              title: isProcessor ? 'Assigned for Processing Verification' : 'With Processing Official',
+              message: `${appId} (${inst}) is assigned to ${app.processingCell || 'Processing Cell'} for field/record verification.`,
+              time: 'In processing',
+              icon: Clock3,
+              color: '#d97706',
+            });
+          } else if (status === 'returned_to_aicte') {
+            events.push({
+              id: `${app.id}-ret`,
+              title: 'Returned by Processing Official to AICTE',
+              message: `${appId} (${inst}) returned from ${app.processingCell || 'Processing Official'} for final AICTE Approve/Reject decision.`,
+              time: 'Decision pending',
+              icon: Send,
+              color: '#4338ca',
+            });
+          } else if (status === 'approved') {
             events.push({
               id: `${app.id}-appr`,
-              type: 'decision',
               title: 'Application Approved',
-              message: isOfficial
-                ? `You approved application ${appId} for ${inst}.`
-                : `Congratulations! AICTE has approved your application ${appId}.`,
-              time: 'Recent',
+              message: `${appId} (${inst}) has been approved by AICTE Officials.`,
+              time: 'Completed',
               icon: CheckCircle2,
               color: '#10b981',
             });
-          } else if (app.status === 'rejected') {
+          } else if (status === 'rejected' || status === 'corrections_requested') {
             events.push({
               id: `${app.id}-rej`,
-              type: 'decision',
-              title: 'Application Rejected / Action Required',
-              message: isOfficial
-                ? `Decision recorded: ${appId} for ${inst} was rejected.`
-                : `AICTE has rejected or requested changes for ${appId}. Check notes in Application Details.`,
-              time: 'Recent',
+              title: status === 'rejected' ? 'Application Rejected' : 'Corrections Requested',
+              message: `${appId} (${inst}): ${app.rejection_reason || app.correction_notes || 'See Application Details for notes.'}`,
+              time: 'Action required',
               icon: Info,
               color: '#ef4444',
-            });
-          } else if (app.status === 'under_review') {
-            events.push({
-              id: `${app.id}-rev`,
-              type: 'review',
-              title: 'Under AICTE Review',
-              message: isOfficial
-                ? `${appId} is currently under evaluation.`
-                : `AICTE officials have commenced technical verification on ${appId}.`,
-              time: 'In progress',
-              icon: Clock3,
-              color: '#f59e0b',
             });
           }
         });
@@ -73,9 +92,8 @@ export default function NotificationsModal({ isOpen, onClose }) {
         if (events.length === 0) {
           events.push({
             id: 'demo-welcome',
-            type: 'system',
             title: 'Workspace Active',
-            message: 'All application notifications and official AICTE decisions will appear here.',
+            message: 'All AI screening, processing official routing, and AICTE decision notifications appear here.',
             time: 'Just now',
             icon: Bell,
             color: '#64748b',

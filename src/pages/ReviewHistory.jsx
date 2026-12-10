@@ -182,7 +182,18 @@ export default function ReviewHistory() {
                     <FindingCount counts={run.findingsCounts} field="needsReview" />
                     <FindingCount counts={run.findingsCounts} field="potentialMatch" />
                     <FindingCount counts={run.findingsCounts} field="insufficientEvidence" />
-                    <td><Link className="review-view-link" to={`/applications/${run.applicationId}/review`}>View</Link></td>
+                    <td>
+                      <Link
+                        className="review-view-link"
+                        to={
+                          run.documentId
+                            ? `/ai-review?applicationId=${run.applicationId}&documentId=${run.documentId}`
+                            : `/applications/${run.applicationId}/review`
+                        }
+                      >
+                        View
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>

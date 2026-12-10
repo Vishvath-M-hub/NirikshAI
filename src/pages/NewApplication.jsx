@@ -1,17 +1,24 @@
-import { useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Check,
   CheckCircle2,
   FileText,
-  Info,
+  Send,
+  ShieldAlert,
   Sparkles,
   Trash2,
   UploadCloud,
 } from 'lucide-react';
-import { createApplication, uploadDocument } from '../api/applications.js';
+import { createApplication, getApplicationById, uploadDocument } from '../api/applications.js';
+import { submitApplication } from '../api/auth.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import SampleDocumentKit from '../components/SampleDocumentKit.jsx';
+import { classifyDocumentCategory, REQUIRED_DOCUMENT_CATEGORIES } from '../utils/aicteChecklist.js';
+import { getVerdictBadgeStyle } from '../utils/statusHelpers.js';
 
 const statesList = [
   'Tamil Nadu', 'Karnataka', 'Maharashtra', 'Delhi', 'Uttar Pradesh', 'Gujarat',
@@ -34,12 +41,12 @@ const programmes = [
 ];
 
 export default function NewApplication() {
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const [activeStep, setActiveStep] = useState(1);
 
   // Form State
   const [institutionCode, setInstitutionCode] = useState('1-234567189');
-  const [institutionName, setInstitutionName] = useState('Institution Name');
+  const [institutionName, setInstitutionName] = useState('Silver Fern Institute of Technology');
   const [institutionType, setInstitutionType] = useState('Private-Self Financing');
   const [state, setState] = useState('Tamil Nadu');
   const [district, setDistrict] = useState('Chennai');
@@ -48,66 +55,100 @@ export default function NewApplication() {
   const [applicationType, setApplicationType] = useState('Extension of Approval');
   const [programme, setProgramme] = useState('Engineering and Technology');
 
-  // Documents State
+  // Documents & Pre-Screening State
   const [files, setFiles] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
-  const [createdAppId, setCreatedAppId] = useState(null);
+  const [createdApp, setCreatedApp] = useState(null);
+  const [isSubmittingToAicte, setIsSubmittingToAicte] = useState(false);
+  const [submittedToAicte, setSubmittedToAicte] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [successMsg, setSuccessMsg] = useState('');
   const fileInputRef = useRef(null);
 
   function handleFileSelect(e) {
     const selected = Array.from(e.target.files || []);
     if (!selected.length) return;
     setFiles((prev) => [...prev, ...selected]);
+    e.target.value = '';
+  }
+
+  function handleAttachSampleFiles(sampleFiles) {
+    setFiles((prev) => {
+      const existingNames = new Set(prev.map((f) => f.name));
+      const fresh = sampleFiles.filter((f) => !existingNames.has(f.name));
+      return [...prev, ...fresh];
+    });
   }
 
   function handleRemoveFile(index) {
     setFiles((prev) => prev.filter((_, i) => i !== index));
   }
 
-  async function handleCreateAndSubmit() {
+  // Live checklist preview from selected filenames before upload
+  const detectedCategories = new Set(files.map((f) => classifyDocumentCategory(f.name, '')));
+
+  async function handleCreateAndVerify() {
+    if (files.length === 0) {
+      setErrorMsg('Please upload at least one PDF document (or attach from the Sample Document Kit below) before running AI pre-screening.');
+      return;
+    }
     setIsUploading(true);
     setErrorMsg('');
     try {
-      // 1. Create Application
       const newApp = await createApplication({
         institutionName,
         institutionCode,
         applicationType,
+        programme,
         state,
         city: district,
+        address,
         institutionType,
         contactName: 'Dean / Principal',
         contactEmail: 'contact@institution.edu',
       });
 
-      const appId = newApp.id;
-      setCreatedAppId(appId);
-
-      // 2. Upload PDFs if any
       for (const file of files) {
-        await uploadDocument(appId, file);
+        await uploadDocument(newApp.id, file);
       }
 
-      setSuccessMsg(`Application #${appId} created successfully with ${files.length} documents!`);
+      const fullApp = await getApplicationById(newApp.id);
+      setCreatedApp(fullApp);
       setActiveStep(4);
     } catch (err) {
-      setErrorMsg(err.message || 'Failed to submit application.');
+      setErrorMsg(err.message || 'Failed to create and screen application.');
     } finally {
       setIsUploading(false);
     }
   }
 
+  async function handleSendToAicte() {
+    if (!createdApp) return;
+    setIsSubmittingToAicte(true);
+    setErrorMsg('');
+    try {
+      const updated = await submitApplication(createdApp.id, user?.token);
+      setCreatedApp(updated);
+      setSubmittedToAicte(true);
+    } catch (err) {
+      setErrorMsg(err.message || 'Could not submit application to AICTE.');
+    } finally {
+      setIsSubmittingToAicte(false);
+    }
+  }
+
+  const crossReport = createdApp?.crossDocReport;
+  const readyForAicte = !!crossReport?.ready_for_aicte;
+
   return (
     <div className="new-application-page-container">
-      {/* Page Title */}
       <div className="new-app-title-bar">
         <h1 className="new-app-heading">New Application</h1>
-        <p className="new-app-subheading">Submit a new application for AICTE approval</p>
+        <p className="new-app-subheading">
+          Submit required PDFs for automated AI fraud &amp; completeness screening prior to AICTE submission
+        </p>
       </div>
 
-      {/* 4-Step Stepper Component */}
+      {/* 4-Step Stepper */}
       <div className="stepper-horizontal-bar">
         <div className={`step-item ${activeStep >= 1 ? 'completed active' : ''}`}>
           <div className="step-circle">{activeStep > 1 ? <Check size={14} /> : '1'}</div>
@@ -133,17 +174,17 @@ export default function NewApplication() {
           <div className="step-circle">{activeStep > 3 ? <Check size={14} /> : '3'}</div>
           <div className="step-label-group">
             <span className="step-title">Upload Documents</span>
-            <span className="step-desc">Required documents</span>
+            <span className="step-desc">5 required PDFs</span>
           </div>
         </div>
 
         <div className="step-connector" />
 
         <div className={`step-item ${activeStep >= 4 ? 'completed active' : ''}`}>
-          <div className="step-circle">{activeStep >= 4 ? <Check size={14} /> : '4'}</div>
+          <div className="step-circle">{submittedToAicte ? <Check size={14} /> : '4'}</div>
           <div className="step-label-group">
-            <span className="step-title">Review &amp; Submit</span>
-            <span className="step-desc">Check and confirm</span>
+            <span className="step-title">AI Pre-Check &amp; Submit</span>
+            <span className="step-desc">Verify &amp; send to AICTE</span>
           </div>
         </div>
       </div>
@@ -176,17 +217,14 @@ export default function NewApplication() {
                 type="text"
                 value={institutionName}
                 onChange={(e) => setInstitutionName(e.target.value)}
-                placeholder="Clg Name"
+                placeholder="Institution Name"
                 required
               />
             </div>
 
             <div className="form-group-modern">
               <label>Institution Type <span className="req">*</span></label>
-              <select
-                value={institutionType}
-                onChange={(e) => setInstitutionType(e.target.value)}
-              >
+              <select value={institutionType} onChange={(e) => setInstitutionType(e.target.value)}>
                 {institutionTypes.map((t) => (
                   <option key={t} value={t}>{t}</option>
                 ))}
@@ -195,10 +233,7 @@ export default function NewApplication() {
 
             <div className="form-group-modern">
               <label>State <span className="req">*</span></label>
-              <select
-                value={state}
-                onChange={(e) => setState(e.target.value)}
-              >
+              <select value={state} onChange={(e) => setState(e.target.value)}>
                 {statesList.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
@@ -248,10 +283,7 @@ export default function NewApplication() {
           <div className="step-form-grid-2">
             <div className="form-group-modern">
               <label>Application Type <span className="req">*</span></label>
-              <select
-                value={applicationType}
-                onChange={(e) => setApplicationType(e.target.value)}
-              >
+              <select value={applicationType} onChange={(e) => setApplicationType(e.target.value)}>
                 <option value="Extension of Approval">Extension of Approval</option>
                 <option value="New Institution">New Institution</option>
                 <option value="Increase in Intake">Increase in Intake</option>
@@ -260,10 +292,7 @@ export default function NewApplication() {
 
             <div className="form-group-modern">
               <label>Programme <span className="req">*</span></label>
-              <select
-                value={programme}
-                onChange={(e) => setProgramme(e.target.value)}
-              >
+              <select value={programme} onChange={(e) => setProgramme(e.target.value)}>
                 {programmes.map((p) => (
                   <option key={p} value={p}>{p}</option>
                 ))}
@@ -272,19 +301,11 @@ export default function NewApplication() {
           </div>
 
           <div className="step-actions-footer">
-            <button
-              type="button"
-              className="modern-secondary-btn"
-              onClick={() => setActiveStep(1)}
-            >
+            <button type="button" className="modern-secondary-btn" onClick={() => setActiveStep(1)}>
               <ArrowLeft size={16} />
               <span>Back</span>
             </button>
-            <button
-              type="button"
-              className="modern-primary-action-btn"
-              onClick={() => setActiveStep(3)}
-            >
+            <button type="button" className="modern-primary-action-btn" onClick={() => setActiveStep(3)}>
               <span>Next</span>
               <ArrowRight size={16} />
             </button>
@@ -292,19 +313,56 @@ export default function NewApplication() {
         </div>
       )}
 
-      {/* Step 3: Upload Documents */}
+      {/* Step 3: Upload Required Documents */}
       {activeStep === 3 && (
         <div className="form-step-card">
-          <h2 className="step-section-heading">Upload Required Documents</h2>
-          <p className="step-section-desc">Upload PDF documents such as Affiliation Letter, Land Documents, and Faculty Statement.</p>
+          <h2 className="step-section-heading">Upload Required AICTE Documents</h2>
+          <p className="step-section-desc" style={{ color: '#64748b', fontSize: '0.875rem', marginBottom: '1rem' }}>
+            All 5 mandatory documents must be uploaded and verified by AI before the request can reach AICTE officials.
+          </p>
 
+          {/* Mandatory Checklist Preview */}
           <div
-            className="modern-dropzone"
-            onClick={() => fileInputRef.current?.click()}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+              gap: '0.6rem',
+              marginBottom: '1.25rem',
+            }}
           >
+            {REQUIRED_DOCUMENT_CATEGORIES.map((cat) => {
+              const attached = detectedCategories.has(cat.key);
+              return (
+                <div
+                  key={cat.key}
+                  style={{
+                    padding: '0.6rem 0.75rem',
+                    borderRadius: '8px',
+                    border: `1px solid ${attached ? '#86efac' : '#e2e8f0'}`,
+                    background: attached ? '#f0fdf4' : '#ffffff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                  }}
+                >
+                  {attached ? (
+                    <CheckCircle2 size={16} style={{ color: '#16a34a', flexShrink: 0 }} />
+                  ) : (
+                    <div style={{ width: 16, height: 16, borderRadius: '50%', border: '2px solid #cbd5e1', flexShrink: 0 }} />
+                  )}
+                  <div>
+                    <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0f172a' }}>{cat.shortLabel}</div>
+                    <div style={{ fontSize: '0.7rem', color: '#64748b' }}>{cat.handbookRef}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="modern-dropzone" onClick={() => fileInputRef.current?.click()}>
             <UploadCloud size={40} className="text-blue-500" />
-            <p className="dropzone-primary-text">Click to browse or drag &amp; drop PDF files</p>
-            <p className="dropzone-subtext">Supports PDF format up to 10 MB per file</p>
+            <p className="dropzone-primary-text">Click to browse PDF files from your computer</p>
+            <p className="dropzone-subtext">The AI will read each PDF, check missing data &amp; fraud indicators, and generate a summary report.</p>
             <input
               ref={fileInputRef}
               type="file"
@@ -316,33 +374,55 @@ export default function NewApplication() {
           </div>
 
           {files.length > 0 && (
-            <div className="uploaded-files-list">
-              <h3 style={{ fontSize: '0.9rem', fontWeight: 600, margin: '1rem 0 0.5rem' }}>Selected Documents:</h3>
-              {files.map((f, i) => (
-                <div key={i} className="uploaded-file-row">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <FileText size={16} className="text-blue" />
-                    <span style={{ fontSize: '0.85rem', fontWeight: 500 }}>{f.name}</span>
-                    <span style={{ fontSize: '0.75rem', color: '#64748b' }}>({(f.size / 1024).toFixed(0)} KB)</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveFile(i)}
-                    className="file-remove-btn"
+            <div className="uploaded-files-list" style={{ marginTop: '1rem' }}>
+              <h3 style={{ fontSize: '0.9rem', fontWeight: 600, margin: '0 0 0.5rem' }}>
+                Selected Documents ({files.length}):
+              </h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                {files.map((f, i) => (
+                  <div
+                    key={`${f.name}-${i}`}
+                    className="uploaded-file-row"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '0.55rem 0.85rem',
+                      background: '#f8fafc',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: '6px',
+                    }}
                   >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              ))}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <FileText size={16} className="text-blue" />
+                      <span style={{ fontSize: '0.85rem', fontWeight: 500 }}>{f.name}</span>
+                      <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                        ({Math.max(1, Math.round(f.size / 1024))} KB)
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveFile(i)}
+                      style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer' }}
+                      aria-label="Remove file"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
+          {/* Sample PDF Kit for testing Clean vs Faulty/Fraud docs */}
+          <SampleDocumentKit
+            context={{ institutionName, institutionCode, state, city: district, programme }}
+            onAttachFiles={handleAttachSampleFiles}
+            defaultOpen={true}
+          />
+
           <div className="step-actions-footer">
-            <button
-              type="button"
-              className="modern-secondary-btn"
-              onClick={() => setActiveStep(2)}
-            >
+            <button type="button" className="modern-secondary-btn" onClick={() => setActiveStep(2)}>
               <ArrowLeft size={16} />
               <span>Back</span>
             </button>
@@ -350,34 +430,174 @@ export default function NewApplication() {
               type="button"
               className="modern-primary-action-btn"
               disabled={isUploading}
-              onClick={handleCreateAndSubmit}
+              onClick={handleCreateAndVerify}
             >
-              <span>{isUploading ? 'Creating & Uploading…' : 'Submit Application'}</span>
-              <ArrowRight size={16} />
+              <Sparkles size={16} />
+              <span>{isUploading ? 'AI Reading PDFs & Verifying…' : 'Upload & Run AI Pre-Screening'}</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* Step 4: Confirmation */}
-      {activeStep === 4 && (
-        <div className="form-step-card text-center" style={{ padding: '3.5rem 2rem', textAlign: 'center' }}>
-          <div style={{ display: 'inline-flex', padding: '1rem', background: '#ecfdf5', borderRadius: '50%', color: '#059669', marginBottom: '1rem' }}>
-            <CheckCircle2 size={48} />
-          </div>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#1e293b' }}>Application Submitted Successfully!</h2>
-          <p style={{ color: '#64748b', maxWidth: 500, margin: '0.5rem auto 1.5rem' }}>
-            Application #{createdAppId} has been registered and is ready for automated AICTE verification and compliance screening.
-          </p>
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-            <Link to={`/applications/${createdAppId}`} className="modern-primary-action-btn">
-              <span>View Application</span>
-            </Link>
-            <Link to="/ai-review" className="modern-secondary-btn">
-              <Sparkles size={16} />
-              <span>Run AI Review</span>
-            </Link>
-          </div>
+      {/* Step 4: AI Pre-Screening Report & Gate before AICTE */}
+      {activeStep === 4 && createdApp && (
+        <div className="form-step-card">
+          {submittedToAicte ? (
+            <div style={{ padding: '2rem 1rem', textAlign: 'center' }}>
+              <div style={{ display: 'inline-flex', padding: '1rem', background: '#ecfdf5', borderRadius: '50%', color: '#059669', marginBottom: '1rem' }}>
+                <CheckCircle2 size={48} />
+              </div>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#1e293b' }}>
+                Sent to AICTE Officials Successfully!
+              </h2>
+              <p style={{ color: '#64748b', maxWidth: 540, margin: '0.5rem auto 1.5rem' }}>
+                Application #{createdApp.id} passed AI verification and has been forwarded along with its AI compliance report to AICTE Officials.
+              </p>
+              <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                <Link to={`/applications/${createdApp.id}`} className="modern-primary-action-btn">
+                  <span>View Application &amp; Timeline</span>
+                </Link>
+                <Link to="/applications" className="modern-secondary-btn">
+                  <span>Back to Applications</span>
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
+                <div>
+                  <h2 className="step-section-heading" style={{ marginBottom: '0.25rem' }}>
+                    AI Pre-Screening Condition Summary — Application #{createdApp.id}
+                  </h2>
+                  <p style={{ fontSize: '0.85rem', color: '#64748b', margin: 0 }}>
+                    {createdApp.institutionName} ({createdApp.institutionCode})
+                  </p>
+                </div>
+                <span
+                  style={{
+                    padding: '0.35rem 0.85rem',
+                    borderRadius: '999px',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    background: readyForAicte ? '#dcfce7' : '#fee2e2',
+                    color: readyForAicte ? '#15803d' : '#b91c1c',
+                  }}
+                >
+                  {readyForAicte ? 'AI Verified — Ready for AICTE' : 'Blocked — Faults / Missing Data Found'}
+                </span>
+              </div>
+
+              {/* Overall AI Final Summary Box */}
+              <div
+                style={{
+                  padding: '1rem 1.25rem',
+                  borderRadius: '8px',
+                  border: `1px solid ${readyForAicte ? '#86efac' : '#fca5a5'}`,
+                  background: readyForAicte ? '#f0fdf4' : '#fef2f2',
+                  color: readyForAicte ? '#065f46' : '#991b1b',
+                  marginBottom: '1.25rem',
+                  display: 'flex',
+                  gap: '10px',
+                  alignItems: 'flex-start',
+                }}
+              >
+                {readyForAicte ? <CheckCircle2 size={20} style={{ flexShrink: 0, marginTop: 2 }} /> : <ShieldAlert size={20} style={{ flexShrink: 0, marginTop: 2 }} />}
+                <div>
+                  <strong style={{ display: 'block', marginBottom: '4px' }}>
+                    {readyForAicte ? 'AI Pre-Screening Passed' : 'Cannot Forward to AICTE Officials Yet'}
+                  </strong>
+                  <p style={{ margin: 0, fontSize: '0.875rem', lineHeight: 1.5 }}>
+                    {crossReport?.final_summary}
+                  </p>
+                </div>
+              </div>
+
+              {/* Missing Documents */}
+              {crossReport?.missing_documents?.length > 0 && (
+                <div style={{ marginBottom: '1rem', padding: '0.9rem 1rem', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px' }}>
+                  <strong style={{ color: '#92400e', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <AlertTriangle size={15} />
+                    Missing Mandatory Documents ({crossReport.missing_documents.length}):
+                  </strong>
+                  <ul style={{ margin: '0.4rem 0 0 1.25rem', fontSize: '0.83rem', color: '#78350f' }}>
+                    {crossReport.missing_documents.map((docLabel) => (
+                      <li key={docLabel}>{docLabel}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Per-Document AI Verdict Cards */}
+              <h3 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '0.75rem', color: '#0f172a' }}>
+                Per-Document AI Verification Reports ({createdApp.documents?.length || 0})
+              </h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.5rem' }}>
+                {(createdApp.documents || []).map((doc) => {
+                  const report = doc.aiReport;
+                  const style = getVerdictBadgeStyle(report?.verdict);
+                  return (
+                    <div
+                      key={doc.id}
+                      style={{
+                        border: `1px solid ${style.border}`,
+                        borderRadius: '8px',
+                        padding: '0.9rem 1rem',
+                        background: '#ffffff',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.45rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <FileText size={16} className="text-blue" />
+                          <strong style={{ fontSize: '0.875rem', color: '#0f172a' }}>{doc.name}</strong>
+                          <span style={{ fontSize: '0.75rem', color: '#64748b' }}>({report?.categoryLabel})</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span
+                            style={{
+                              background: style.bg,
+                              color: style.color,
+                              fontSize: '0.74rem',
+                              fontWeight: 700,
+                              padding: '2px 8px',
+                              borderRadius: '999px',
+                            }}
+                          >
+                            {report?.verdictLabel}
+                          </span>
+                          <Link
+                            to={`/ai-review?applicationId=${createdApp.id}&documentId=${doc.id}`}
+                            className="action-link-arrow"
+                          >
+                            <span>Full Report</span>
+                            <ArrowRight size={12} />
+                          </Link>
+                        </div>
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.82rem', color: '#475569', lineHeight: 1.45 }}>
+                        {report?.conditionSummary}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="step-actions-footer">
+                <Link to={`/applications/${createdApp.id}`} className="modern-secondary-btn">
+                  <span>{readyForAicte ? 'View Full Application' : 'Fix / Replace Documents'}</span>
+                </Link>
+                <button
+                  type="button"
+                  className="modern-primary-action-btn"
+                  disabled={!readyForAicte || isSubmittingToAicte}
+                  onClick={handleSendToAicte}
+                  style={{ opacity: !readyForAicte ? 0.5 : 1, cursor: !readyForAicte ? 'not-allowed' : 'pointer' }}
+                >
+                  <Send size={15} />
+                  <span>{isSubmittingToAicte ? 'Sending to AICTE…' : 'Send Application to AICTE Officials'}</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

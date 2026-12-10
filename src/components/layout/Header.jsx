@@ -5,7 +5,12 @@ export default function Header({ onMenuClick, onOpenNotifications }) {
   const { user } = useAuth();
 
   const initial = user?.username ? user.username.charAt(0).toUpperCase() : 'U';
-  const roleDisplay = user?.role === 'aicte_official' ? 'Official' : 'Institution';
+  const roleDisplay =
+    user?.role === 'aicte_official'
+      ? 'AICTE Official'
+      : user?.role === 'processing_official'
+        ? 'Processing Official'
+        : 'Institution';
 
   return (
     <div className="top-navbar">

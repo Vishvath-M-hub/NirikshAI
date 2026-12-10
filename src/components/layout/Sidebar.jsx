@@ -1,9 +1,10 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   Bell,
-  FileCheck2,
+  ClipboardCheck,
   FilePlus2,
   Files,
+  History,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -22,10 +23,15 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, onOpenNotif
   }
 
   const isOfficial = user?.role === 'aicte_official';
+  const isProcessor = user?.role === 'processing_official';
+  const dashboardPath = isOfficial
+    ? '/aicte-dashboard'
+    : isProcessor
+      ? '/processor-dashboard'
+      : '/';
 
   return (
     <aside className={`dark-sidebar${collapsed ? ' is-collapsed' : ''}${mobileOpen ? ' is-mobile-open' : ''}`}>
-      {/* Brand Header */}
       <div className="sidebar-brand-header">
         <div className="brand-logo-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -39,10 +45,9 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, onOpenNotif
         </div>
       </div>
 
-      {/* Nav Menu — Documents & Profile removed as requested */}
       <nav className="dark-sidebar-nav" aria-label="Main navigation">
         <NavLink
-          to={isOfficial ? '/aicte-dashboard' : '/'}
+          to={dashboardPath}
           end
           title="Dashboard"
           className={({ isActive }) => `dark-nav-item${isActive ? ' active' : ''}`}
@@ -52,18 +57,33 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, onOpenNotif
           <span className="nav-label">Dashboard</span>
         </NavLink>
 
-        <NavLink
-          to="/applications"
-          end
-          title="Applications"
-          className={({ isActive }) => `dark-nav-item${isActive ? ' active' : ''}`}
-          onClick={onNavigate}
-        >
-          <Files size={18} strokeWidth={2} />
-          <span className="nav-label">Applications</span>
-        </NavLink>
+        {!isProcessor && (
+          <NavLink
+            to="/applications"
+            end
+            title="Applications"
+            className={({ isActive }) => `dark-nav-item${isActive ? ' active' : ''}`}
+            onClick={onNavigate}
+          >
+            <Files size={18} strokeWidth={2} />
+            <span className="nav-label">Applications</span>
+          </NavLink>
+        )}
 
-        {!isOfficial && (
+        {isProcessor && (
+          <NavLink
+            to="/processor-dashboard"
+            end
+            title="Processing Queue"
+            className={({ isActive }) => `dark-nav-item${isActive ? ' active' : ''}`}
+            onClick={onNavigate}
+          >
+            <ClipboardCheck size={18} strokeWidth={2} />
+            <span className="nav-label">Processing Queue</span>
+          </NavLink>
+        )}
+
+        {!isOfficial && !isProcessor && (
           <NavLink
             to="/applications/new"
             title="New Application"
@@ -85,7 +105,16 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, onOpenNotif
           <span className="nav-label">AI Review</span>
         </NavLink>
 
-        {/* Notifications Button */}
+        <NavLink
+          to="/review-history"
+          title="Review History"
+          className={({ isActive }) => `dark-nav-item${isActive ? ' active' : ''}`}
+          onClick={onNavigate}
+        >
+          <History size={18} strokeWidth={2} />
+          <span className="nav-label">Review History</span>
+        </NavLink>
+
         <button
           type="button"
           className="dark-nav-item"
@@ -101,7 +130,6 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, onOpenNotif
         </button>
       </nav>
 
-      {/* Footer / Sign out */}
       <div className="dark-sidebar-footer">
         {user ? (
           <button

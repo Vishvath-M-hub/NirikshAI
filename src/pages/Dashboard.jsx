@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
@@ -7,12 +7,14 @@ import {
   Clock3,
   FileText,
   Plus,
+  RotateCcw,
   UserRoundCheck,
 } from 'lucide-react';
 import { getDashboardData } from '../api/dashboard.js';
-import EmptyState from '../components/ui/EmptyState.jsx';
+import { resetDemoData } from '../api/applications.js';
 import ErrorState from '../components/ui/ErrorState.jsx';
 import Loader from '../components/ui/Loader.jsx';
+import { getStatusMeta } from '../utils/statusHelpers.js';
 
 function formatDate(value) {
   if (!value) return '—';
@@ -25,129 +27,119 @@ function formatDate(value) {
   }).format(d);
 }
 
-function getStatusBadge(status) {
-  const s = String(status || 'draft').toLowerCase().replace(/_/g, ' ');
-  if (s === 'approved' || s === 'ready for submission') {
-    return <span className="modern-badge badge-approved">Approved</span>;
-  }
-  if (s === 'under review') {
-    return <span className="modern-badge badge-under-review">Under Review</span>;
-  }
-  if (s === 'requested changes' || s === 'issues found' || s === 'rejected') {
-    return <span className="modern-badge badge-rejected">Rejected</span>;
-  }
-  if (s === 'submitted') {
-    return <span className="modern-badge badge-submitted">Submitted</span>;
-  }
-  return <span className="modern-badge badge-draft">Draft</span>;
-}
-
 export default function Dashboard() {
   const [dashboard, setDashboard] = useState(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
-  const navigate = useNavigate();
+  const [resetting, setResetting] = useState(false);
 
-  useEffect(() => {
-    let isCurrent = true;
+  async function load() {
     setIsLoading(true);
     setError('');
+    try {
+      const data = await getDashboardData();
+      setDashboard(data);
+    } catch (loadError) {
+      setError(loadError.message);
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
-    getDashboardData()
-      .then((data) => {
-        if (isCurrent) setDashboard(data);
-      })
-      .catch((loadError) => {
-        if (isCurrent) setError(loadError.message);
-      })
-      .finally(() => {
-        if (isCurrent) setIsLoading(false);
-      });
-
-    return () => {
-      isCurrent = false;
-    };
+  useEffect(() => {
+    load();
   }, []);
 
+  async function handleResetDemo() {
+    setResetting(true);
+    try {
+      await resetDemoData();
+      await load();
+    } finally {
+      setResetting(false);
+    }
+  }
+
   if (isLoading) return <Loader />;
-  if (error) return <ErrorState message={error} onRetry={() => window.location.reload()} />;
+  if (error) return <ErrorState message={error} onRetry={load} />;
 
   const applications = dashboard?.applications ?? [];
-
-  // Metrics computation matching screenshot: Total Applications, Draft, Under Review, Approved
   const totalCount = applications.length;
-  const draftCount = applications.filter((a) => (a.status || '').toLowerCase() === 'draft').length;
-  const underReviewCount = applications.filter(
-    (a) => (a.status || '').toLowerCase() === 'under_review' || (a.status || '').toLowerCase() === 'submitted'
+  const actionNeededCount = applications.filter((a) =>
+    ['draft', 'issues_found', 'corrections_requested'].includes((a.status || '').toLowerCase()),
   ).length;
-  const approvedCount = applications.filter(
-    (a) => (a.status || '').toLowerCase() === 'approved'
+  const inPipelineCount = applications.filter((a) =>
+    ['ready_for_submission', 'submitted', 'under_review', 'with_processing_official', 'returned_to_aicte'].includes(
+      (a.status || '').toLowerCase(),
+    ),
   ).length;
+  const approvedCount = applications.filter((a) => (a.status || '').toLowerCase() === 'approved').length;
 
   return (
     <div className="modern-dashboard-layout">
-      {/* Top Welcome Title & Primary Action */}
-      <div className="dashboard-title-bar">
+      <div className="dashboard-title-bar" style={{ flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <h1 className="dashboard-page-title">Dashboard</h1>
-          <p className="dashboard-page-desc">Manage your applications and ensure AICTE compliance</p>
+          <h1 className="dashboard-page-title">Institution Dashboard</h1>
+          <p className="dashboard-page-desc">
+            Upload required PDFs, verify AI compliance reports, and track AICTE &amp; Processing Official stages
+          </p>
         </div>
-        <Link to="/applications/new" className="modern-primary-action-btn">
-          <Plus size={18} />
-          <span>New Application</span>
-        </Link>
+        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+          <button
+            type="button"
+            className="modern-secondary-btn"
+            onClick={handleResetDemo}
+            disabled={resetting}
+            title="Reset sample applications to default demo state"
+          >
+            <RotateCcw size={15} />
+            <span>{resetting ? 'Resetting…' : 'Reset Demo Data'}</span>
+          </button>
+          <Link to="/applications/new" className="modern-primary-action-btn">
+            <Plus size={18} />
+            <span>New Application</span>
+          </Link>
+        </div>
       </div>
 
       {/* 4 KPI Metric Cards */}
       <div className="metric-cards-grid">
-        {/* Total Applications */}
         <div className="metric-card border-blue-accent">
           <div className="metric-card-header">
-            <span className="metric-icon-box text-blue">
-              <FileText size={18} />
-            </span>
+            <span className="metric-icon-box text-blue"><FileText size={18} /></span>
             <span className="metric-card-label">Total Applications</span>
           </div>
           <div className="metric-card-body">
             <span className="metric-value">{totalCount}</span>
-            <span className="metric-subtext text-emerald-green">+2 this month</span>
+            <span className="metric-subtext text-muted">Active workspace</span>
           </div>
         </div>
 
-        {/* Draft */}
         <div className="metric-card border-amber-accent">
           <div className="metric-card-header">
-            <span className="metric-icon-box text-amber">
-              <Clock3 size={18} />
-            </span>
-            <span className="metric-card-label">Draft</span>
+            <span className="metric-icon-box text-amber"><AlertTriangle size={18} /></span>
+            <span className="metric-card-label">Action / Faults</span>
           </div>
           <div className="metric-card-body">
-            <span className="metric-value">{draftCount}</span>
-            <span className="metric-subtext text-muted">Not submitted</span>
+            <span className="metric-value">{actionNeededCount}</span>
+            <span className="metric-subtext text-muted">Needs fix or upload</span>
           </div>
         </div>
 
-        {/* Under Review */}
         <div className="metric-card border-purple-accent">
           <div className="metric-card-header">
-            <span className="metric-icon-box text-purple">
-              <UserRoundCheck size={18} />
-            </span>
-            <span className="metric-card-label">Under Review</span>
+            <span className="metric-icon-box text-purple"><UserRoundCheck size={18} /></span>
+            <span className="metric-card-label">In AICTE Pipeline</span>
           </div>
           <div className="metric-card-body">
-            <span className="metric-value">{underReviewCount}</span>
-            <span className="metric-subtext text-muted">With AICTE</span>
+            <span className="metric-value">{inPipelineCount}</span>
+            <span className="metric-subtext text-muted">AICTE / Processing</span>
           </div>
         </div>
 
-        {/* Approved */}
         <div className="metric-card border-green-accent">
           <div className="metric-card-header">
-            <span className="metric-icon-box text-green">
-              <CheckCircle2 size={18} />
-            </span>
+            <span className="metric-icon-box text-green"><CheckCircle2 size={18} /></span>
             <span className="metric-card-label">Approved</span>
           </div>
           <div className="metric-card-body">
@@ -173,7 +165,7 @@ export default function Dashboard() {
               <tr>
                 <th style={{ width: '40px' }}>#</th>
                 <th>Application ID</th>
-                <th>Programme</th>
+                <th>Programme / Type</th>
                 <th>Institution</th>
                 <th>Status</th>
                 <th>Submitted On</th>
@@ -188,11 +180,11 @@ export default function Dashboard() {
                   </td>
                 </tr>
               ) : (
-                applications.slice(0, 7).map((app, index) => {
+                applications.slice(0, 8).map((app, index) => {
                   const appIdStr = `APP-2026-000${app.id}`;
                   const programme = app.application_type || app.applicationType || 'Extension of Approval';
                   const inst = app.institution_name || app.institution || app.institutionName || '—';
-                  const isDraft = (app.status || '').toLowerCase() === 'draft';
+                  const meta = getStatusMeta(app.status);
 
                   return (
                     <tr key={app.id}>
@@ -203,15 +195,19 @@ export default function Dashboard() {
                         </Link>
                       </td>
                       <td>{programme}</td>
-                      <td>{inst}</td>
-                      <td>{getStatusBadge(app.status)}</td>
-                      <td>{formatDate(app.submittedAt || app.createdAt)}</td>
-                      <td style={{ textAlign: 'right' }}>
-                        <Link
-                          to={isDraft ? `/applications/${app.id}` : `/applications/${app.id}`}
-                          className="action-link-arrow"
+                      <td style={{ fontWeight: 600, color: '#1e293b' }}>{inst}</td>
+                      <td>
+                        <span
+                          className="modern-badge"
+                          style={{ background: meta.bg, color: meta.color }}
                         >
-                          <span>{isDraft ? 'Edit' : 'View'}</span>
+                          {meta.label}
+                        </span>
+                      </td>
+                      <td>{formatDate(app.submittedAt || app.created_at)}</td>
+                      <td style={{ textAlign: 'right' }}>
+                        <Link to={`/applications/${app.id}`} className="action-link-arrow">
+                          <span>Open</span>
                           <ArrowRight size={13} />
                         </Link>
                       </td>

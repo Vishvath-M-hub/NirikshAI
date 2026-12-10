@@ -1,40 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  FilePlus2,
-  FileText,
-  Filter,
-  Plus,
-  Search,
-} from 'lucide-react';
+import { ArrowRight, Plus, Search } from 'lucide-react';
 import { getApplications } from '../api/applications.js';
+import { getStatusMeta } from '../utils/statusHelpers.js';
 
 function formatDate(value) {
   if (!value) return 'Not submitted';
   const cleanDate = value.includes('T') ? value.split('T')[0] : value;
+  const d = new Date(`${cleanDate}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return 'Not submitted';
   return new Intl.DateTimeFormat('en-IN', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
-  }).format(new Date(`${cleanDate}T00:00:00`));
-}
-
-function getStatusBadge(status) {
-  const s = String(status || 'draft').toLowerCase().replace(/_/g, ' ');
-  if (s === 'approved' || s === 'ready for submission') {
-    return <span className="modern-badge badge-approved">Approved</span>;
-  }
-  if (s === 'under review') {
-    return <span className="modern-badge badge-under-review">Under Review</span>;
-  }
-  if (s === 'requested changes' || s === 'issues found' || s === 'rejected') {
-    return <span className="modern-badge badge-rejected">Rejected</span>;
-  }
-  if (s === 'submitted') {
-    return <span className="modern-badge badge-submitted">Submitted</span>;
-  }
-  return <span className="modern-badge badge-draft">Draft</span>;
+  }).format(d);
 }
 
 export default function Applications() {
@@ -77,23 +56,19 @@ export default function Applications() {
         appIdStr.includes(normalizedSearch) ||
         instCode.includes(normalizedSearch);
 
-      const appStatus = String(application.status || '').toLowerCase().replace(/_/g, ' ');
-      const filterStatus = statusFilter.toLowerCase().replace(/_/g, ' ');
+      const appStatus = String(application.status || '').toLowerCase();
       const matchesStatus =
-        statusFilter === 'All statuses' ||
-        appStatus === filterStatus ||
-        application.status === statusFilter;
+        statusFilter === 'All statuses' || appStatus === statusFilter.toLowerCase();
       return matchesSearch && matchesStatus;
     });
   }, [applications, search, statusFilter]);
 
   return (
     <div className="modern-dashboard-layout">
-      {/* Title & Action Bar */}
       <div className="dashboard-title-bar">
         <div>
           <h1 className="dashboard-page-title">Applications</h1>
-          <p className="dashboard-page-desc">Review and manage institution applications in your workspace</p>
+          <p className="dashboard-page-desc">Review and manage institution applications, AI screening reports, and AICTE status</p>
         </div>
         <Link to="/applications/new" className="modern-primary-action-btn">
           <Plus size={18} />
@@ -101,7 +76,6 @@ export default function Applications() {
         </Link>
       </div>
 
-      {/* Filter & Search Bar */}
       <div className="table-filter-search-bar">
         <div className="search-input-pill">
           <Search size={16} className="text-muted" />
@@ -120,8 +94,12 @@ export default function Applications() {
           >
             <option value="All statuses">All Statuses</option>
             <option value="draft">Draft</option>
-            <option value="submitted">Submitted</option>
-            <option value="under_review">Under Review</option>
+            <option value="issues_found">AI Faults / Missing Data</option>
+            <option value="ready_for_submission">AI Verified — Ready for AICTE</option>
+            <option value="submitted">Submitted to AICTE</option>
+            <option value="with_processing_official">With Processing Official</option>
+            <option value="returned_to_aicte">Returned to AICTE</option>
+            <option value="corrections_requested">Corrections Requested</option>
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
           </select>
@@ -131,7 +109,6 @@ export default function Applications() {
         </div>
       </div>
 
-      {/* Modern Data Card Table */}
       <div className="modern-table-card">
         {isLoading ? (
           <div style={{ textAlign: 'center', padding: '4rem', color: '#64748b' }}>
@@ -169,7 +146,8 @@ export default function Applications() {
                     const inst = app.institution_name || app.institution || '—';
                     const code = app.institution_code || app.institutionCode || '—';
                     const docCount = app.document_count ?? app.documents?.length ?? 0;
-                    const dateStr = formatDate(app.submitted_at || app.submittedAt || app.created_at || app.createdAt);
+                    const dateStr = formatDate(app.submitted_at || app.submittedAt);
+                    const meta = getStatusMeta(app.status);
 
                     return (
                       <tr key={app.id}>
@@ -187,7 +165,11 @@ export default function Applications() {
                             {docCount} {docCount === 1 ? 'doc' : 'docs'}
                           </span>
                         </td>
-                        <td>{getStatusBadge(app.status)}</td>
+                        <td>
+                          <span className="modern-badge" style={{ background: meta.bg, color: meta.color }}>
+                            {meta.label}
+                          </span>
+                        </td>
                         <td style={{ textAlign: 'right' }}>
                           <Link to={`/applications/${app.id}`} className="action-link-arrow">
                             <span>View</span>

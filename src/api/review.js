@@ -1,5 +1,8 @@
 import reviewSample from '../data/mock/reviewSample.json';
 import { API_BASE_URL, delay, ENDPOINTS, REQUEST_TIMEOUT_MS, USE_MOCK } from './client.js';
+import { findMockApplication, updateMockApplication } from './mockStore.js';
+import { analyzeSingleDocument } from '../utils/aiDocumentAnalyzer.js';
+import { logReviewRun } from './reviewHistory.js';
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -28,11 +31,6 @@ function formatFindingStatus(value) {
   return str.split(/[_\s]+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
 }
 
-/**
- * Normalizes backend RAG review response without dropping findings or inventing content.
- * @param {unknown} raw
- * @param {{ applicationId?: string|number, documentName?: string, documentId?: string|number }} context
- */
 export function normalizeReviewResponse(raw, context = {}) {
   const response = isRecord(raw) ? raw : {};
   const payload = isRecord(response.result)
@@ -77,8 +75,11 @@ export function normalizeReviewResponse(raw, context = {}) {
 
     return {
       id: stringValue(finding.id ?? `finding-${index + 1}`),
+      title: stringValue(finding.title ?? `Finding #${index + 1}`),
       status: statusNormalized,
       rawStatus: statusRaw,
+      severity: stringValue(finding.severity ?? 'info'),
+      category: stringValue(finding.category ?? ''),
       description: stringValue(finding.description ?? finding.explanation ?? finding.message),
       explanation: stringValue(finding.relationship_explanation ?? finding.explanation ?? finding.description),
       relationshipExplanation: stringValue(finding.relationship_explanation),
@@ -128,7 +129,7 @@ export function normalizeReviewResponse(raw, context = {}) {
         }))
       : [];
 
-  const summary = {
+  const summary = payload.summary ?? {
     needsReview: findings.filter((f) => f.rawStatus === 'potentially_relevant' || f.status === 'Potentially relevant' || f.status === 'Needs review').length,
     potentialMatch: findings.filter((f) => f.status === 'Potential match').length,
     insufficientEvidence: findings.filter((f) => f.rawStatus === 'insufficient_evidence' || f.status === 'Insufficient evidence').length,
@@ -139,8 +140,14 @@ export function normalizeReviewResponse(raw, context = {}) {
     applicationId: stringValue(payload.applicationId ?? payload.application_id ?? context.applicationId),
     documentId: stringValue(payload.documentId ?? payload.document_id ?? context.documentId),
     documentName: stringValue(payload.documentName ?? payload.document_name ?? context.documentName),
+    categoryLabel: stringValue(payload.categoryLabel ?? ''),
     reviewedAt: stringValue(payload.reviewedAt ?? payload.reviewed_at ?? payload.timestamp ?? new Date().toISOString()),
     isSample: payload.isSample === true || payload.is_sample === true,
+    verdict: stringValue(payload.verdict ?? ''),
+    verdictLabel: stringValue(payload.verdictLabel ?? ''),
+    conditionSummary: stringValue(payload.conditionSummary ?? payload.report ?? ''),
+    fraudIndicators: Array.isArray(payload.fraudIndicators) ? payload.fraudIndicators : [],
+    missingData: Array.isArray(payload.missingData) ? payload.missingData : [],
     backendStatus,
     backendMessage,
     summary,
@@ -166,7 +173,7 @@ function waitForMockReview(signal) {
     const timer = window.setTimeout(() => {
       signal?.removeEventListener('abort', handleAbort);
       resolve();
-    }, 650);
+    }, 450);
     function handleAbort() {
       window.clearTimeout(timer);
       signal.removeEventListener('abort', handleAbort);
@@ -200,22 +207,47 @@ function httpErrorMessage(status, detail) {
 }
 
 /**
- * Runs grounded AI review for a document using POST /applications/{application_id}/documents/{document_id}/rag-review
- * @param {string|number} applicationId
- * @param {string|number} documentId
- * @param {{ signal?: AbortSignal, applicationName?: string, documentName?: string }} options
+ * Runs grounded AI review for a document.
+ * In Mock Mode, reads the actual document text/metadata from the application store and generates a distinct report.
  */
 export async function runReview(applicationId, documentId, options = {}) {
   if (USE_MOCK) {
     await waitForMockReview(options.signal);
+    const app = findMockApplication(applicationId);
+    if (!app) {
+      throw makeReviewError('Application not found.', 'NOT_FOUND', 404);
+    }
+    const doc = (app.documents || []).find((d) => String(d.id) === String(documentId));
+    if (!doc) {
+      throw makeReviewError('Document not found in this application.', 'NOT_FOUND', 404);
+    }
+
+    const report = analyzeSingleDocument(doc, app);
+
+    updateMockApplication(applicationId, (currentApp) => {
+      currentApp.documents = (currentApp.documents || []).map((d) =>
+        String(d.id) === String(documentId)
+          ? { ...d, aiReport: report, aiVerdict: report.verdict, aiVerdictLabel: report.verdictLabel }
+          : d,
+      );
+      return currentApp;
+    });
+
+    await logReviewRun({
+      id: `run-${Date.now()}`,
+      applicationId: String(app.id),
+      documentId: String(doc.id),
+      institutionName: app.institutionName || app.institution || 'Institution',
+      documentName: doc.name || doc.original_filename,
+      outcome: report.verdict === 'unreadable' ? 'Completed - no extractable text' : 'Completed',
+      verdictLabel: report.verdictLabel,
+      findingsCounts: report.summary,
+    }).catch(() => {});
+
     return {
-      ...normalizeReviewResponse({}, {
-        applicationId,
-        documentId,
-        documentName: options.documentName,
-      }),
-      rawResponse: null,
-      isAvailable: false,
+      ...report,
+      rawResponse: report,
+      isAvailable: true,
     };
   }
 

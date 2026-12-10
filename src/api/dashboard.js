@@ -1,16 +1,9 @@
-import mockDashboard from '../data/mock/dashboard.json';
 import { getApplications } from './applications.js';
-import { delay, USE_MOCK } from './client.js';
 
 export async function getDashboardData() {
-  if (USE_MOCK) {
-    await delay(950);
-    return mockDashboard;
-  }
-
   const applications = await getApplications();
   const counts = applications.reduce((totals, application) => {
-    const status = application.status || 'draft';
+    const status = (application.status || 'draft').toLowerCase();
     totals[status] = (totals[status] ?? 0) + 1;
     return totals;
   }, {});
@@ -18,16 +11,28 @@ export async function getDashboardData() {
   return {
     applications,
     metrics: [
-      { label: 'Total Applications', value: applications.length, trend: 'Live database records' },
-      { label: 'Under Review', value: counts['under_review'] ?? counts['Under Review'] ?? 0, trend: 'In review process' },
-      { label: 'Draft Applications', value: counts['draft'] ?? counts['Draft'] ?? 0, trend: 'In preparation' },
-      { label: 'Approved', value: counts['approved'] ?? counts['Approved'] ?? 0, trend: 'Completed approval' },
+      { label: 'Total Applications', value: applications.length, trend: 'Workspace applications' },
+      {
+        label: 'Pre-Screening / Issues',
+        value: (counts['draft'] ?? 0) + (counts['issues_found'] ?? 0) + (counts['corrections_requested'] ?? 0),
+        trend: 'Needs action or upload',
+      },
+      {
+        label: 'With AICTE / Processing',
+        value:
+          (counts['submitted'] ?? 0) +
+          (counts['under_review'] ?? 0) +
+          (counts['with_processing_official'] ?? 0) +
+          (counts['returned_to_aicte'] ?? 0),
+        trend: 'In review pipeline',
+      },
+      { label: 'Approved', value: counts['approved'] ?? 0, trend: 'Completed approval' },
     ],
-    recentActivity: applications.slice(0, 5).map((app) => ({
+    recentActivity: applications.slice(0, 6).map((app) => ({
       id: String(app.id),
       institution: app.institution || app.institution_name || `Application ${app.id}`,
-      action: `Status: ${app.status}`,
-      timestamp: app.created_at || app.submitted_at || new Date().toISOString(),
+      action: app.events?.[0]?.label || `Status: ${app.status}`,
+      timestamp: app.events?.[0]?.date || app.created_at || app.submitted_at || new Date().toISOString(),
     })),
   };
 }
