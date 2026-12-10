@@ -79,25 +79,27 @@ export const PROCESSING_CELLS = [
 ];
 
 export function classifyDocumentCategory(filename = '', text = '') {
-  const combined = `${filename} ${text}`.toLowerCase();
+  const fname = filename.toLowerCase();
+  const combined = `${fname} ${text.toLowerCase()}`;
 
-  if (combined.includes('affiliation') || combined.includes('university') || combined.includes('registrar')) {
-    return 'affiliation_letter';
-  }
-  if (combined.includes('land') || combined.includes('building') || combined.includes('survey no') || combined.includes('acres')) {
+  // Check explicit filename/document type keywords first so "Sub-Registrar" doesn't match "registrar"
+  if (fname.includes('land') || fname.includes('building') || combined.includes('land ownership') || combined.includes('survey no')) {
     return 'land_certificate';
   }
-  if (combined.includes('faculty') || combined.includes('roster') || combined.includes('cadre') || combined.includes('phd')) {
-    return 'faculty_statement';
-  }
-  if (combined.includes('laboratory') || combined.includes('lab infrastructure') || combined.includes('workstation') || combined.includes('equipment')) {
+  if (fname.includes('lab') || combined.includes('laboratory infrastructure') || combined.includes('workstations')) {
     return 'laboratory_report';
   }
-  if (combined.includes('fire') || combined.includes('safety noc') || combined.includes('fire noc')) {
+  if (fname.includes('faculty') || combined.includes('faculty details') || combined.includes('faculty roster') || combined.includes('cadre')) {
+    return 'faculty_statement';
+  }
+  if (fname.includes('fire') || combined.includes('fire & life safety') || combined.includes('fire & safety') || combined.includes('fire noc')) {
     return 'fire_safety_noc';
   }
-  if (combined.includes('endowment') || combined.includes('financial') || combined.includes('solvency') || combined.includes('fixed deposit')) {
+  if (fname.includes('endowment') || fname.includes('financial') || combined.includes('endowment') || combined.includes('fixed deposit')) {
     return 'financial_proof';
+  }
+  if (fname.includes('affiliation') || combined.includes('affiliation') || combined.includes('university')) {
+    return 'affiliation_letter';
   }
   return 'supporting_document';
 }

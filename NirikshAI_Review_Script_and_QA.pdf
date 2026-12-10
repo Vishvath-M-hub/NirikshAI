@@ -1,0 +1,238 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Title (NirikshAI Project Review Script and Q&A) /Author (NirikshAI Team) /Producer (NirikshAI PDF Generator) >>
+endobj
+5 0 obj
+<< /Length 3152 >>
+stream
+BT
+/F1 10 Tf
+48 780 Td
+15 TL
+(NIRIKSHAI - PROJECT REVIEW SCRIPT, TECH STACK, CHALLENGES & Q&A) Tj
+T* (======================================================================================) Tj
+T* () Tj
+T* (1. PRESENTATION SCRIPT \(2-3 MINUTES SPOKEN FLOW\)) Tj
+T* (--------------------------------------------------------------------------------------) Tj
+T* (Good morning/afternoon everyone. Our project is NirikshAI - an AI-powered compliance) Tj
+T* (verification and multi-tier approval portal built for AICTE institutional) Tj
+T* (applications.) Tj
+T* () Tj
+T* (Right now, when an institution applies for Extension of Approval, New Institution, or) Tj
+T* (Intake Increase, officials have to manually read dozens of PDFs - affiliation letters,) Tj
+T* (land deeds, faculty rosters, lab reports, fire NOCs, and endowment proofs - and) Tj
+T* (cross-check them against the AICTE Approval Process Handbook. That causes delays,) Tj
+T* (missed discrepancies, and back-and-forth rejections.) Tj
+T* () Tj
+T* (NirikshAI solves this in 4 structured stages:) Tj
+T* (1. Institution Submission & Pre-AICTE AI Gate: The institution fills in its profile) Tj
+T* (and) Tj
+T* (   uploads the 6 mandatory PDFs. Before the application is allowed to reach AICTE, our) Tj
+T* (AI reads the PDFs, checks for missing documents, missing signatures or expired dates,) Tj
+T* (fraud/tampering indicators \(conflicting land areas, wrong institution codes, altered) Tj
+T* (   metadata\), and cross-document inconsistencies \(mismatched intake across letters\).) Tj
+T* (   If any fault is found, submission to AICTE is blocked and the institution gets a) Tj
+T* (   detailed report explaining what to fix.) Tj
+T* (2. AICTE Official Scrutiny & Routing: Once verified, the request reaches the AICTE) Tj
+T* (   Official dashboard. The official inspects the generated AI report and forwards the) Tj
+T* (   application to the appropriate specialist Processing Cell \(Infrastructure & Land,) Tj
+T* (   Faculty & Academic, Legal & Affiliation, or Financial Audit\).) Tj
+T* (3. Processing Official Verification: The Processing Official reviews the forwarded) Tj
+T* (   instructions, AI findings, and documents, records their verification recommendation) Tj
+T* (   \(Recommend Approval, Recommend Rejection, or Clarification Needed\), and sends it) Tj
+T* (   back to AICTE.) Tj
+T* (4. Final AICTE Decision: The AICTE Official reviews both the AI report and the) Tj
+T* (   Processing Official report to issue the final Approve, Request Corrections, or) Tj
+T* (   Reject decision, with a full audit timeline.) Tj
+T* () Tj
+T* (2. TECH STACK: WHAT, WHERE & WHY) Tj
+T* (--------------------------------------------------------------------------------------) Tj
+T* (* Frontend UI: React 18 + Vite 6 + React Router v6 \(src/pages/, src/components/\)) Tj
+T* (  Why: Component-based architecture for role-specific dashboards, fast builds, and) Tj
+T* (  clean client-side routing.) Tj
+T* () Tj
+T* (* Icons & Charts: Lucide React + Recharts) Tj
+T* (  Why: Lightweight, consistent iconography and responsive data visualization.) Tj
+0 -36 Td
+/F1 8.5 Tf
+(NirikshAI Project Review Guide | Page 1 of 4) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 2894 >>
+stream
+BT
+/F1 10 Tf
+48 780 Td
+15 TL
+() Tj
+T* (* Browser PDF Tools: Pure-JS PDF 1.4 Generator + DecompressionStream Text/Metadata) Tj
+T* (  Extractor \(src/utils/pdfBuilder.js, src/utils/pdfTextExtractor.js\)) Tj
+T* (  Why: Generates inspectable test PDFs and extracts text/FlateDecode streams & Info) Tj
+T* (  metadata directly in-browser with zero external bloat.) Tj
+T* () Tj
+T* (* Backend API: FastAPI + Uvicorn \(Python Async\) \(backend/main.py,) Tj
+T* (backend/app/portal.py\)) Tj
+T* (  Why: High-performance async REST API, automatic OpenAPI docs, and strict) Tj
+T* (  request/response validation via Pydantic v2.) Tj
+T* () Tj
+T* (* Database & ORM: PostgreSQL 18 + SQLAlchemy 2 \(Async\) + asyncpg) Tj
+T* (  \(backend/database.py, backend/app/models.py\)) Tj
+T* (Why: Relational integrity with cascading foreign keys \(institutions -> applications ->) Tj
+T* (  documents -> review_history\) and native JSON columns for structured AI reports.) Tj
+T* () Tj
+T* (* Backend PDF Parsing: PyMuPDF \(pymupdf / pymupdf4llm\)) Tj
+T* (  \(backend/app/services/document_text_extraction.py\)) Tj
+T* (  Why: Fast, accurate page-by-page text extraction and PDF layout parsing.) Tj
+T* () Tj
+T* (* AI & RAG Pipeline: OpenRouter \(httpx\) / Google GenAI \(google-genai\) + ONNX Runtime /) Tj
+T* (  NumPy / RapidFuzz \(backend/app/services/document_rag_analysis.py,) Tj
+T* (  handbook_semantic_search.py, document_regulation_matching.py\)) Tj
+T* (  Why: Combines semantic embedding retrieval + fuzzy matching over AICTE_Handbook.pdf) Tj
+T* (  chunks with Pydantic-validated LLM outputs so every finding is grounded in actual) Tj
+T* (  handbook clauses and quoted PDF evidence.) Tj
+T* () Tj
+T* (3. KEY CHALLENGES & HOW WE SOLVED THEM) Tj
+T* (--------------------------------------------------------------------------------------) Tj
+T* (1. Preventing AI Hallucinations:) Tj
+T* (   Challenge: Standard LLMs can invent fake AICTE rules or page numbers.) Tj
+T* (   Solution: We use Retrieval-Augmented Generation \(RAG\) over pre-indexed) Tj
+T* (   AICTE_Handbook.pdf chunks \(handbook_chunks.jsonl & handbook_embeddings.jsonl\) and) Tj
+T* (   enforce strict Pydantic schema validation requiring exact quotes and chunk IDs.) Tj
+T* () Tj
+T* (2. Detecting Subtle Cross-Document Fraud:) Tj
+T* (Challenge: A single PDF may look valid on its own \(e.g., Affiliation says 120 intake,) Tj
+T* (   Faculty Roster says 80 intake; or Affiliation says 3.2 Acres while Land Deed) Tj
+T* (   Schedule B says 2.15 Acres\).) Tj
+T* (   Solution: Added Cross-Document Verification comparing Institution Code, Sanctioned) Tj
+T* (   Intake, and Land Area across all uploaded PDFs before allowing AICTE submission.) Tj
+T* () Tj
+T* (3. Document Misclassification Edge Cases:) Tj
+T* (   Challenge: Keyword matching like registrar caused Sub-Registrar Office inside) Tj
+0 -36 Td
+/F1 8.5 Tf
+(NirikshAI Project Review Guide | Page 2 of 4) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 3060 >>
+stream
+BT
+/F1 10 Tf
+48 780 Td
+15 TL
+(   Land Records to be misclassified as an Affiliation Letter.) Tj
+T* (Solution: Prioritized explicit filename and domain-specific phrases \(land ownership,) Tj
+T* (   survey no, laboratory infrastructure\) before general authority terms.) Tj
+T* () Tj
+T* (4. Maintaining Workflow Integrity Across 3 Roles:) Tj
+T* (   Challenge: Institutions should not bypass AI screening, and AICTE should not lose) Tj
+T* (   track of requests sent to specialist Processing Cells.) Tj
+T* (   Solution: Implemented a Pre-AICTE Gate \(ready_for_aicte\) and explicit status state) Tj
+T* (   machine \(draft -> issues_found / ready_for_submission -> submitted ->) Tj
+T* (   with_processing_official -> returned_to_aicte -> approved / rejected\).) Tj
+T* () Tj
+T* (4. LIKELY REVIEW QUESTIONS & BEST ANSWERS) Tj
+T* (--------------------------------------------------------------------------------------) Tj
+T* (Q1: Why did you use RAG instead of sending the whole PDF and handbook to an LLM?) Tj
+T* (A: The AICTE Handbook is large; sending it in every prompt is slow, expensive, and) Tj
+T* (hits token limits. RAG retrieves only the top relevant clauses) Tj
+T* (\(MAX_RETRIEVED_REFERENCES) Tj
+T* (= 3\) using semantic embeddings + fuzzy matching, keeping responses fast, cheaper, and) Tj
+T* (strictly cited to exact handbook pages.) Tj
+T* () Tj
+T* (Q2: How do you handle scanned or blank PDFs with no selectable text?) Tj
+T* (A: Our extractor checks if extractable text is present. If a PDF is blank or an) Tj
+T* (un-OCR-ed scan, it flags it as No Extractable Text \(HTTP 422 on backend / unreadable) Tj
+T* (verdict in UI\) and blocks submission instead of letting the AI guess.) Tj
+T* () Tj
+T* (Q3: How does your system detect fraud or tampering?) Tj
+T* (A: Through 3 layers: \(1\) PDF metadata inspection \(detecting suspicious producer/editor) Tj
+T* (strings\), \(2\) Intra-document contradiction checks \(summary vs Schedule B land area,) Tj
+T* (conflicting Survey Numbers, missing seals, expired dates\), and \(3\) Cross-document) Tj
+T* (consistency checks \(Institution Code, Intake, Land Area across all PDFs\).) Tj
+T* () Tj
+T* (Q4: Why PostgreSQL instead of MongoDB?) Tj
+T* (A: Approval workflows have strict relational dependencies \(Institution -> Application) Tj
+T* (-> Document -> ReviewHistory and Users\) where ON DELETE CASCADE foreign keys guarantee) Tj
+T* (data consistency, while PostgreSQL JSON columns still store flexible AI findings.) Tj
+T* () Tj
+T* (Q5: Why FastAPI over Flask or Django?) Tj
+T* (A: FastAPI supports native async/await with asyncpg and httpx, which is critical for) Tj
+T* (concurrent file uploads, DB queries, and external LLM API calls without blocking.) Tj
+T* () Tj
+T* (Q6: Can an institution replace a faulty document after AI flags it?) Tj
+T* (A: Yes. On Application Details, the institution can delete any flagged document,) Tj
+T* (upload) Tj
+T* (a corrected PDF, and the AI automatically re-evaluates it and updates the gate status.) Tj
+0 -36 Td
+/F1 8.5 Tf
+(NirikshAI Project Review Guide | Page 3 of 4) Tj
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 671 >>
+stream
+BT
+/F1 10 Tf
+48 780 Td
+15 TL
+() Tj
+T* (Q7: What happens if the external LLM API times out or is unavailable?) Tj
+T* (A: The backend uses bounded timeouts, retry logic \(OPENROUTER_MAX_ATTEMPTS = 3\), and) Tj
+T* (returns clean HTTP 502/503/504 errors, while deterministic cross-document checks still) Tj
+T* (protect the submission gate.) Tj
+T* () Tj
+T* (Q8: How can this be scaled for real AICTE production use?) Tj
+T* (A: Replace demo auth with OAuth2/JWT + institutional SSO, move PDF storage to S3/GCS,) Tj
+T* (add OCR \(Tesseract/Document AI\) for scanned PDFs, and run RAG via Celery/Redis.) Tj
+0 -36 Td
+/F1 8.5 Tf
+(NirikshAI Project Review Guide | Page 4 of 4) Tj
+ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000135 00000 n 
+0000000205 00000 n 
+0000000336 00000 n 
+0000003540 00000 n 
+0000003666 00000 n 
+0000006612 00000 n 
+0000006738 00000 n 
+0000009850 00000 n 
+0000009977 00000 n 
+0000010700 00000 n 
+trailer
+<< /Size 13 /Root 1 0 R /Info 4 0 R >>
+startxref
+10828
+%%EOF

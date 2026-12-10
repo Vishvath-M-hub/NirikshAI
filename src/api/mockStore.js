@@ -4,8 +4,8 @@ import {
   analyzeSingleDocument,
 } from '../utils/aiDocumentAnalyzer.js';
 
-const STORAGE_KEY = 'nirikshai_applications_v3';
-const HISTORY_KEY = 'nirikshai_review_history_v3';
+const STORAGE_KEY = 'nirikshai_applications_v4';
+const HISTORY_KEY = 'nirikshai_review_history_v4';
 
 function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
@@ -16,7 +16,7 @@ export function loadMockApplications() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
+      if (Array.isArray(parsed)) {
         return parsed;
       }
     }

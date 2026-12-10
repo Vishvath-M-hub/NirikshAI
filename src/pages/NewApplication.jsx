@@ -45,20 +45,86 @@ const programmes = [
   'Computer Applications (MCA)',
 ];
 
+const INSTITUTION_PRESETS = [
+  {
+    id: 'kaveri',
+    label: 'Kaveri Institute of Engineering & Technology (1-458291021) — Clean',
+    institutionCode: '1-458291021',
+    institutionName: 'Kaveri Institute of Engineering & Technology',
+    institutionType: 'Private-Self Financing',
+    state: 'Tamil Nadu',
+    district: 'Coimbatore',
+    address: 'Avinashi Road, Coimbatore - 641014',
+    applicationType: 'Extension of Approval',
+    programme: 'Engineering and Technology',
+  },
+  {
+    id: 'nalanda',
+    label: 'Nalanda School of Management & Analytics (1-661209331) — Clean',
+    institutionCode: '1-661209331',
+    institutionName: 'Nalanda School of Management & Analytics',
+    institutionType: 'Private-Self Financing',
+    state: 'Karnataka',
+    district: 'Bengaluru',
+    address: 'Outer Ring Road, Bengaluru - 560103',
+    applicationType: 'New Institution',
+    programme: 'Management',
+  },
+  {
+    id: 'vindhya',
+    label: 'Vindhya College of Pharmacy & Research (1-772910442) — Faulty Sample',
+    institutionCode: '1-772910442',
+    institutionName: 'Vindhya College of Pharmacy & Research',
+    institutionType: 'Private-Self Financing',
+    state: 'Madhya Pradesh',
+    district: 'Indore',
+    address: 'AB Road, Indore - 452001',
+    applicationType: 'Increase in Intake',
+    programme: 'Pharmacy',
+  },
+  {
+    id: 'godavari',
+    label: 'Godavari Institute of Architecture & Design (1-994102857) — Faulty Sample',
+    institutionCode: '1-994102857',
+    institutionName: 'Godavari Institute of Architecture & Design',
+    institutionType: 'Private-Self Financing',
+    state: 'Andhra Pradesh',
+    district: 'Vijayawada',
+    address: 'Benz Circle, Vijayawada - 520010',
+    applicationType: 'Increase in Intake',
+    programme: 'Architecture and Planning',
+  },
+];
+
 export default function NewApplication() {
   const { user } = useAuth();
   const [activeStep, setActiveStep] = useState(1);
+  const [selectedPreset, setSelectedPreset] = useState('kaveri');
 
-  // Form State
-  const [institutionCode, setInstitutionCode] = useState('1-234567189');
-  const [institutionName, setInstitutionName] = useState('Silver Fern Institute of Technology');
+  // Form State (defaults to Kaveri so app-01-kaveri-engineering PDFs pass immediately)
+  const [institutionCode, setInstitutionCode] = useState('1-458291021');
+  const [institutionName, setInstitutionName] = useState('Kaveri Institute of Engineering & Technology');
   const [institutionType, setInstitutionType] = useState('Private-Self Financing');
   const [state, setState] = useState('Tamil Nadu');
-  const [district, setDistrict] = useState('Chennai');
-  const [address, setAddress] = useState('OMR, Chennai - 600119');
+  const [district, setDistrict] = useState('Coimbatore');
+  const [address, setAddress] = useState('Avinashi Road, Coimbatore - 641014');
 
   const [applicationType, setApplicationType] = useState('Extension of Approval');
   const [programme, setProgramme] = useState('Engineering and Technology');
+
+  function applyPreset(presetId) {
+    setSelectedPreset(presetId);
+    const p = INSTITUTION_PRESETS.find((item) => item.id === presetId);
+    if (!p) return;
+    setInstitutionCode(p.institutionCode);
+    setInstitutionName(p.institutionName);
+    setInstitutionType(p.institutionType);
+    setState(p.state);
+    setDistrict(p.district);
+    setAddress(p.address);
+    setApplicationType(p.applicationType);
+    setProgramme(p.programme);
+  }
 
   // Documents & Pre-Screening State
   const [files, setFiles] = useState([]);
@@ -205,6 +271,28 @@ export default function NewApplication() {
       {activeStep === 1 && (
         <div className="form-step-card">
           <h2 className="step-section-heading">Institution Information</h2>
+          <div
+            style={{
+              marginBottom: '1.25rem',
+              padding: '0.85rem 1rem',
+              background: '#eff6ff',
+              border: '1px solid #bfdbfe',
+              borderRadius: '8px',
+            }}
+          >
+            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#1e3a5f', marginBottom: '6px' }}>
+              Quick Institution Preset (match the sample folder you are uploading):
+            </label>
+            <select
+              value={selectedPreset}
+              onChange={(e) => applyPreset(e.target.value)}
+              style={{ width: '100%', padding: '0.55rem 0.75rem', borderRadius: '6px', border: '1px solid #93c5fd', fontSize: '0.85rem' }}
+            >
+              {INSTITUTION_PRESETS.map((p) => (
+                <option key={p.id} value={p.id}>{p.label}</option>
+              ))}
+            </select>
+          </div>
           <div className="step-form-grid-2">
             <div className="form-group-modern">
               <label>Institution Code <span className="req">*</span></label>
