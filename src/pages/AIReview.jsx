@@ -260,10 +260,40 @@ export default function AIReview() {
             <AlertTriangle size={20} style={{ flexShrink: 0, marginTop: 2 }} />
           )}
           <div>
-            <strong style={{ display: 'block', marginBottom: '3px', fontSize: '0.9rem' }}>
-              Final AI Condition Summary ({result.categoryLabel || 'Document'})
-            </strong>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '3px' }}>
+              <strong style={{ fontSize: '0.9rem' }}>
+                Final AI Condition Summary ({result.categoryLabel || 'Document'})
+              </strong>
+              {result.extractionConfidence !== undefined && result.extractionConfidence !== null && (
+                <span
+                  style={{
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    padding: '2px 8px',
+                    borderRadius: '999px',
+                    background: 'rgba(255,255,255,0.7)',
+                    border: '1px solid currentColor',
+                  }}
+                >
+                  Extraction Confidence: {result.extractionConfidence}%
+                </span>
+              )}
+            </div>
             <p style={{ margin: 0, fontSize: '0.85rem', lineHeight: 1.5 }}>{result.conditionSummary}</p>
+            {result.decisionTrace?.length > 0 && (
+              <div style={{ marginTop: '0.65rem', paddingTop: '0.6rem', borderTop: '1px solid rgba(0,0,0,0.08)' }}>
+                <strong style={{ fontSize: '0.76rem', display: 'block', marginBottom: '4px' }}>
+                  How AI Decided This (Explainability &amp; Safety Trace):
+                </strong>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.76rem', lineHeight: 1.45 }}>
+                  {result.decisionTrace.map((t, idx) => (
+                    <li key={idx}>
+                      <strong>{t.step}:</strong> {t.detail}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
       )}

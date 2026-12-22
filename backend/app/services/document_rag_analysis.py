@@ -18,7 +18,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, ValidationError
 
-from app.services import document_regulation_matching, handbook_semantic_search
+from app.services import document_regulation_matching, handbook_semantic_search, pii_redaction
 
 MAX_RETRIEVAL_QUERIES = 3
 RESULTS_PER_QUERY = 3
@@ -1395,8 +1395,11 @@ async def analyze_document(
         )
 
     prompt_started = time.perf_counter()
+    masked_context, dpdpa_summary = pii_redaction.redact_document_context(
+        document_context
+    )
     prompt, document_context, references = _build_prompt(
-        document_context, references
+        masked_context, references
     )
     LOGGER.info(
         "rag_prompt_prepared elapsed_seconds=%.3f context_pages=%d "
@@ -1409,16 +1412,26 @@ async def analyze_document(
     )
     content = await _call_openrouter(prompt)
     findings = _validate_model_findings(content, document_context, references)
-    status = (
-        "preliminary_review"
-        if any(item["status"] == "potentially_relevant" for item in findings)
-        else "insufficient_evidence"
-    )
+    confidences = [
+        float(page.get("extraction_confidence", 0.95))
+        for page in pages
+        if str(page.get("text", "")).strip()
+    ]
+    min_confidence = round(min(confidences) if confidences else 0.0, 2)
+    low_confidence = min_confidence < 0.70
+
+    if low_confidence:
+        status = "insufficient_evidence"
+    elif any(item["status"] == "potentially_relevant" for item in findings):
+        status = "preliminary_review"
+    else:
+        status = "insufficient_evidence"
     LOGGER.info(
-        "rag_analysis_completed elapsed_seconds=%.3f findings=%d status=%s",
+        "rag_analysis_completed elapsed_seconds=%.3f findings=%d status=%s confidence=%.2f",
         time.perf_counter() - request_started,
         len(findings),
         status,
+        min_confidence,
     )
     return {
         "document_id": document_id,
@@ -1433,5 +1446,16 @@ async def analyze_document(
             }
             for reference in references
         ],
+        "dpdpa_compliance": dpdpa_summary,
+        "explainability": {
+            "extraction_confidence": min_confidence,
+            "low_confidence_human_review": low_confidence,
+            "auto_rejection_disabled": True,
+            "human_in_the_loop_required": True,
+            "decision_basis": (
+                "Grounded RAG retrieval over AICTE Approval Process Handbook + "
+                "Pydantic verbatim-quote verification."
+            ),
+        },
         "message": REVIEW_DISCLAIMER,
     }

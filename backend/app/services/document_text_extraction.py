@@ -1,9 +1,18 @@
 import logging
+import shutil
+import subprocess
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
 
 import pymupdf
+try:
+    import cv2
+    import numpy as np
+except ImportError:  # pragma: no cover
+    cv2 = None
+    np = None
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -83,6 +92,66 @@ def resolve_stored_pdf_path(
     return resolved_path
 
 
+def _assess_and_ocr_scanned_page(page: Any) -> tuple[str, dict[str, Any]]:
+    """Uses PyMuPDF + OpenCV scan enhancement and optional Tesseract OCR for scanned pages."""
+    quality: dict[str, Any] = {
+        "extraction_method": "scanned_image",
+        "scan_sharpness": None,
+        "extraction_confidence": 0.0,
+        "ocr_attempted": False,
+    }
+    if cv2 is None or np is None:
+        return "", quality
+
+    try:
+        pix = page.get_pixmap(dpi=200)
+        img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(
+            pix.height, pix.width, pix.n
+        )
+        gray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY) if pix.n >= 3 else img
+        sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+        quality["scan_sharpness"] = round(sharpness, 2)
+
+        # Enhance contrast / binarize for cleaner OCR
+        denoised = cv2.GaussianBlur(gray, (3, 3), 0)
+        enhanced = cv2.adaptiveThreshold(
+            denoised,
+            255,
+            cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+            cv2.THRESH_BINARY,
+            31,
+            11,
+        )
+
+        tesseract_bin = shutil.which("tesseract")
+        if tesseract_bin:
+            quality["ocr_attempted"] = True
+            with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
+                tmp_path = Path(tmp.name)
+            try:
+                cv2.imwrite(str(tmp_path), enhanced)
+                proc = subprocess.run(
+                    [tesseract_bin, str(tmp_path), "stdout", "--psm", "6"],
+                    capture_output=True,
+                    text=True,
+                    timeout=20,
+                    check=False,
+                )
+                ocr_text = (proc.stdout or "").strip()
+                if ocr_text:
+                    quality["extraction_method"] = "ocr_enhanced"
+                    quality["extraction_confidence"] = round(
+                        min(0.88, 0.55 + min(sharpness, 300.0) / 900.0), 2
+                    )
+                    return ocr_text, quality
+            finally:
+                tmp_path.unlink(missing_ok=True)
+    except Exception:
+        LOGGER.debug("opencv_ocr_fallback_failed", exc_info=True)
+
+    return "", quality
+
+
 def extract_pdf_text(path: Path) -> list[dict[str, Any]]:
     try:
         with pymupdf.open(path) as pdf:
@@ -97,12 +166,28 @@ def extract_pdf_text(path: Path) -> list[dict[str, Any]]:
             total_chars = 0
             for page_number, page in enumerate(pdf, start=1):
                 text = page.get_text("text")
+                page_meta: dict[str, Any] = {
+                    "extraction_method": "native_text",
+                    "extraction_confidence": 0.96 if len(text.strip()) >= 80 else 0.65,
+                }
+                if not text.strip():
+                    ocr_text, scan_meta = _assess_and_ocr_scanned_page(page)
+                    if ocr_text:
+                        text = ocr_text
+                    page_meta = scan_meta
+
                 total_chars += len(text)
                 if total_chars > MAX_EXTRACTED_TEXT_CHARS:
                     raise DocumentTooLargeError(
                         "Stored document exceeds the maximum extractable text size."
                     )
-                pages.append({"page_number": page_number, "text": text})
+                pages.append(
+                    {
+                        "page_number": page_number,
+                        "text": text,
+                        **page_meta,
+                    }
+                )
     except DocumentTooLargeError:
         raise
     except InvalidStoredPdfError:

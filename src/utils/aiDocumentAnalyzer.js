@@ -845,12 +845,19 @@ export function analyzeSingleDocument(doc, appContext = {}) {
   const attentionCount = findings.filter((f) => f.severity === 'warning').length;
   const criticalCount = findings.filter((f) => f.severity === 'critical' || f.severity === 'fraud').length;
 
+  const extractionConfidence = doc.extractionQuality ?? (lines.length >= 4 ? 95 : 78);
+
   let verdict = 'verified';
   let verdictLabel = 'Verified — Compliant';
   let backendStatus = 'consistent';
   let conditionSummary = `AI verification passed for "${fileName}" (${categoryMeta.label}). All extracted fields, authority signatures, and AICTE Approval Process Handbook norms are satisfied with no fraud or missing-data flags.`;
 
-  if (fraudCount > 0) {
+  if (extractionConfidence < 65 && fraudCount === 0) {
+    verdict = 'needs_attention';
+    verdictLabel = 'Needs Human Review (Low Extraction Confidence)';
+    backendStatus = 'low_extraction_confidence';
+    conditionSummary = `HUMAN REVIEW REQUIRED for "${fileName}": Extraction confidence is ${extractionConfidence}% (low scan/text density). Per AI safety policy, low-confidence extractions are never auto-rejected and must be verified by an official.`;
+  } else if (fraudCount > 0) {
     verdict = 'fraud_risk';
     verdictLabel = 'Fraud / Tampering Risk';
     backendStatus = 'fraud_risk';
@@ -862,6 +869,33 @@ export function analyzeSingleDocument(doc, appContext = {}) {
     conditionSummary = `ACTION REQUIRED for "${fileName}": ${missingData.join(' ')} Please resolve these deficiencies and upload an updated PDF before submitting to AICTE.`;
   }
 
+  const decisionTrace = [
+    {
+      step: '1. PDF Text & Metadata Extraction',
+      detail: `Extracted ${lines.length} lines across ${doc.pageCount || 1} page(s) with ${extractionConfidence}% confidence.`,
+    },
+    {
+      step: '2. Document Classification',
+      detail: `Classified as "${categoryMeta.label}" (${categoryMeta.handbookRef}).`,
+    },
+    {
+      step: '3. Fraud & Tampering Screening',
+      detail: fraudIndicators.length
+        ? `${fraudIndicators.length} fraud/tampering alert(s) triggered.`
+        : 'No metadata tampering, code mismatch, or internal figure contradictions found.',
+    },
+    {
+      step: '4. AICTE APH Regulatory Checks',
+      detail: missingData.length
+        ? `${missingData.length} compliance gap(s) or missing field(s) detected.`
+        : 'All extracted regulatory fields, dates, and authority seals satisfy APH norms.',
+    },
+    {
+      step: '5. AI Safety & Human-in-the-Loop Gate',
+      detail: `Final verdict "${verdictLabel}". AI provides decision support only; final approval/rejection rests with AICTE & Processing Officials.`,
+    },
+  ];
+
   return {
     applicationId: String(appContext.id || ''),
     documentId: String(doc.id || ''),
@@ -872,6 +906,8 @@ export function analyzeSingleDocument(doc, appContext = {}) {
     verdict,
     verdictLabel,
     backendStatus,
+    extractionConfidence,
+    decisionTrace,
     conditionSummary,
     summary: {
       compliant: compliantCount,

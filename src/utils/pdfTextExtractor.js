@@ -168,6 +168,12 @@ export async function extractPdfContent(fileOrBuffer) {
     .filter(Boolean);
 
   const fullText = deduplicated.join('\n');
+  const hasExtractableText = fullText.trim().length > 15;
+  const printableChars = (fullText.match(/[A-Za-z0-9\s.,:/()-]/g) || []).length;
+  const printableRatio = fullText.length > 0 ? printableChars / fullText.length : 0;
+  const extractionQuality = !hasExtractableText
+    ? 0
+    : Math.min(99, Math.round(45 + Math.min(fullText.length, 600) / 15 + printableRatio * 15));
 
   return {
     text: fullText,
@@ -175,6 +181,8 @@ export async function extractPdfContent(fileOrBuffer) {
     pageCount,
     metadata,
     isCorrupted: !isPdfHeader,
-    hasExtractableText: fullText.trim().length > 15,
+    hasExtractableText,
+    extractionQuality,
+    isLowQualityScan: hasExtractableText && extractionQuality < 65,
   };
 }

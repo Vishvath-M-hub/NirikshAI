@@ -133,6 +133,7 @@ export default function NewApplication() {
   const [isSubmittingToAicte, setIsSubmittingToAicte] = useState(false);
   const [submittedToAicte, setSubmittedToAicte] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [dpdpaConsent, setDpdpaConsent] = useState(false);
   const fileInputRef = useRef(null);
 
   function handleFileSelect(e) {
@@ -160,6 +161,10 @@ export default function NewApplication() {
   async function handleCreateAndVerify() {
     if (files.length === 0) {
       setErrorMsg('Please upload at least one PDF document (or attach from the Sample Document Kit below) before running AI pre-screening.');
+      return;
+    }
+    if (!dpdpaConsent) {
+      setErrorMsg('Please confirm the DPDPA 2023 Data Privacy & Consent notice before uploading documents for AI verification.');
       return;
     }
     setIsUploading(true);
@@ -514,6 +519,32 @@ export default function NewApplication() {
             onAttachFiles={handleAttachSampleFiles}
             defaultOpen={true}
           />
+
+          <label
+            style={{
+              marginTop: '1.25rem',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '10px',
+              padding: '0.85rem 1rem',
+              background: '#f8fafc',
+              border: `1px solid ${dpdpaConsent ? '#86efac' : '#cbd5e1'}`,
+              borderRadius: '8px',
+              cursor: 'pointer',
+              fontSize: '0.82rem',
+              color: '#334155',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={dpdpaConsent}
+              onChange={(e) => setDpdpaConsent(e.target.checked)}
+              style={{ marginTop: '2px' }}
+            />
+            <span>
+              <strong>DPDPA 2023 Consent &amp; Privacy Notice:</strong> I confirm authorized institutional consent to process uploaded faculty, infrastructure, and compliance records for AICTE verification. Personal identifiers (Aadhaar, PAN, personal phone/email) are automatically masked prior to external AI analysis.
+            </span>
+          </label>
 
           <div className="step-actions-footer">
             <button type="button" className="modern-secondary-btn" onClick={() => setActiveStep(2)}>

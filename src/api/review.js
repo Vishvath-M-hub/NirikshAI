@@ -154,6 +154,12 @@ export function normalizeReviewResponse(raw, context = {}) {
     extractedFields,
     references,
     findings,
+    extractionConfidence: payload.explainability?.extraction_confidence
+      ? Math.round(payload.explainability.extraction_confidence * 100)
+      : payload.extractionConfidence ?? null,
+    dpdpaCompliance: payload.dpdpa_compliance ?? null,
+    explainability: payload.explainability ?? null,
+    decisionTrace: Array.isArray(payload.decisionTrace) ? payload.decisionTrace : [],
     report: stringValue(payload.report ?? payload.review_report ?? payload.narrative ?? (backendMessage ? `Status: ${backendStatus}\n\n${backendMessage}` : '')),
   };
 }

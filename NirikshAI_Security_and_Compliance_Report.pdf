@@ -1,0 +1,111 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Title (NirikshAI Security and Compliance Report) /Author (NirikshAI Team) /Producer (NirikshAI PDF Generator) >>
+endobj
+5 0 obj
+<< /Length 3507 >>
+stream
+BT
+/F1 10 Tf
+48 780 Td
+15 TL
+(NIRIKSHAI - SECURITY, RBAC, DPDPA 2023 & AI SAFETY REPORT) Tj
+T* (======================================================================================) Tj
+T* () Tj
+T* (1. ROLE-BASED ACCESS CONTROL \(RBAC\) & AUTHENTICATION) Tj
+T* (--------------------------------------------------------------------------------------) Tj
+T* (* Session Auth: Token-based X-Auth-Token authentication \(SHA-256 hashed tokens stored) Tj
+T* (  in PostgreSQL demo_sessions with expiration checks in backend/app/portal.py\).) Tj
+T* (* 3-Tier Role Enforcement \(_require_role & require_application_access\):) Tj
+T* (  - institution: Can create applications, upload/delete own PDFs, submit to AICTE.) Tj
+T* (  - aicte_official: Can inspect AI reports, forward to Processing Cells, and decide.) Tj
+T* (  - processing_official: Can review assigned requests and return recommendations.) Tj
+T* (* Ownership Isolation: Institution users are restricted to their own institution_id.) Tj
+T* () Tj
+T* (2. WEB APPLICATION SECURITY CONTROLS \(OWASP ALIGNMENT\)) Tj
+T* (--------------------------------------------------------------------------------------) Tj
+T* (* HTTP Security Headers Middleware \(backend/main.py\):) Tj
+T* (  - X-Content-Type-Options: nosniff \(prevents MIME-sniffing attacks\)) Tj
+T* (  - X-Frame-Options: DENY \(prevents Clickjacking\)) Tj
+T* (  - Referrer-Policy: strict-origin-when-cross-origin) Tj
+T* (  - Cache-Control: no-store \(prevents caching sensitive compliance payloads\)) Tj
+T* (* CORS Hardening: Explicit allow_origins list, allow_credentials=False, restricted) Tj
+T* (methods \(GET, POST, PATCH, DELETE, OPTIONS\) and headers \(Content-Type, X-Auth-Token\).) Tj
+T* (* SQL Injection Prevention: Parameterized SQLAlchemy Async ORM queries throughout.) Tj
+T* (* File Upload & Path Traversal Protection: Strict PDF header/size/page-count checks) Tj
+T* (  and Path.resolve\(\) + relative_to\(\) containment in document_text_extraction.py.) Tj
+T* (* Dependency Audit \(npm audit --omit=dev\): 2 advisories in react-router 6.28.0) Tj
+T* (  \(1 moderate, 1 high; SSR hydration advisory does not affect client-side SPA mode;) Tj
+T* (  upgrade path to react-router-dom@7.x noted for next major release\).) Tj
+T* () Tj
+T* (3. DPDPA 2023 \(DIGITAL PERSONAL DATA PROTECTION ACT\) COMPLIANCE) Tj
+T* (--------------------------------------------------------------------------------------) Tj
+T* (* Explicit Consent Notice: Institutions must confirm DPDPA 2023 authorization prior) Tj
+T* (  to uploading faculty/student/institutional documents \(src/pages/NewApplication.jsx\).) Tj
+T* (* PII Masking Before External LLM Calls \(backend/app/services/pii_redaction.py\):) Tj
+T* (  Aadhaar numbers, PAN IDs, personal emails, and 10-digit phone numbers are masked) Tj
+T* (  with [REDACTED_*] tokens before document text is sent to OpenRouter / Gemini.) Tj
+T* (* Compliance Metadata: Every AI review response records pii_masked_before_llm=true) Tj
+T* (  and redaction counts.) Tj
+T* () Tj
+T* (4. SCANNED PDF & AI SAFETY / EXPLAINABILITY CONTROLS) Tj
+T* (--------------------------------------------------------------------------------------) Tj
+T* (* OpenCV Scan Quality & OCR Fallback \(document_text_extraction.py\):) Tj
+T* (  Image-only/scanned PDFs are rendered via PyMuPDF, scored for sharpness via OpenCV) Tj
+T* (  Laplacian variance, contrast-enhanced via adaptive thresholding, and processed via) Tj
+0 -36 Td
+/F1 8.5 Tf
+(NirikshAI Security & DPDPA Compliance Report | Page 1 of 2) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 602 >>
+stream
+BT
+/F1 10 Tf
+48 780 Td
+15 TL
+(  Tesseract OCR when available.) Tj
+T* (* Explainability & Decision Trace \(aiDocumentAnalyzer.js, AIReview.jsx\):) Tj
+T* (  Every report includes Extraction Confidence %, exact verbatim PDF quotes, AICTE) Tj
+T* (  Handbook citations, and a 5-step Decision Trace explaining how the verdict was made.) Tj
+T* (* No Auto-Rejection on Low Confidence: Extractions below 65% \(frontend\) or 0.70) Tj
+T* (  \(backend\) route automatically to Needs Human Review rather than auto-rejecting.) Tj
+0 -36 Td
+/F1 8.5 Tf
+(NirikshAI Security & DPDPA Compliance Report | Page 2 of 2) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000323 00000 n 
+0000003882 00000 n 
+0000004008 00000 n 
+0000004661 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R /Info 4 0 R >>
+startxref
+4787
+%%EOF
